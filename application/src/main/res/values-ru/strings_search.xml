@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_input_placeholder">Поиск треков, альбомов, исполнителей…</string>
+
+    <!-- Empty Prompts & No Results -->
+    <string name="search_empty_prompt_title">Поиск по медиатеке</string>
+    <string name="search_empty_prompt_desc">Ищите треки, альбомы и исполнителей в вашей музыкальной коллекции.</string>
+    <string name="search_no_results_title">Ничего не найдено</string>
+    <string name="search_no_results_desc">По запросу «%1$s» ничего не найдено.</string>
+
+    <!-- Filter Chips -->
+    <string name="search_filter_all">Всё</string>
+    <string name="search_filter_songs">Треки</string>
+    <string name="search_filter_albums">Альбомы</string>
+    <string name="search_filter_artists">Исполнители</string>
+
+    <!-- Section Headers -->
+    <string name="search_section_songs">Треки</string>
+    <string name="search_section_albums">Альбомы</string>
+    <string name="search_section_artists">Исполнители</string>
+</resources>

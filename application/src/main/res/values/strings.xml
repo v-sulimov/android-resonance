@@ -1,3 +1,222 @@
 <resources>
     <string name="application_name">Resonance</string>
+
+    <!-- Welcome Screen -->
+    <string name="welcome_title">Resonance</string>
+    <string name="welcome_subtitle">A fast, free, and open-source native client for your Subsonic music server.</string>
+    <string name="welcome_value_free_title">100% Free, Forever</string>
+    <string name="welcome_value_free_desc">No subscriptions, no paywalls, no ads. Just your music.</string>
+    <string name="welcome_value_open_title">Open Source</string>
+    <string name="welcome_value_open_desc">Transparent and community-driven. Anyone can inspect, verify, and contribute to the code.</string>
+    <string name="welcome_value_privacy_title">Absolute Privacy</string>
+    <string name="welcome_value_privacy_desc">Zero telemetry. Zero tracking. Your data stays between your device and your server.</string>
+    <string name="welcome_btn_get_started">Get Started</string>
+
+    <!-- Nearby Devices Permission Screen -->
+    <string name="nearby_devices_permission_title">Connect to Nearby Devices</string>
+    <string name="nearby_devices_permission_subtitle">Resonance needs permission to discover and connect to Subsonic servers on your local network.</string>
+    <string name="nearby_devices_permission_discovery_title">Local Server Discovery</string>
+    <string name="nearby_devices_permission_discovery_desc">Find and connect to Subsonic servers hosted on your local Wi-Fi network.</string>
+    <string name="nearby_devices_permission_streaming_title">Local Network Streaming</string>
+    <string name="nearby_devices_permission_streaming_desc">Stream music directly from local network storage without internet access.</string>
+    <string name="nearby_devices_permission_btn_continue">Continue</string>
+
+    <!-- Notification Permission Screen -->
+    <string name="notification_permission_title">Enable Notifications</string>
+    <string name="notification_permission_subtitle">Resonance uses notifications to show player controls and track your offline downloads.</string>
+    <string name="notification_permission_player_title">Background Media Player</string>
+    <string name="notification_permission_player_desc">Control playback, view track info, and switch songs directly from your lock screen and status bar.</string>
+    <string name="notification_permission_downloads_title">Download Status Updates</string>
+    <string name="notification_permission_downloads_desc">Track progress in real-time when saving albums, playlists, and songs for offline listening.</string>
+    <string name="notification_permission_btn_continue">Continue</string>
+
+    <!-- Content Descriptions for Accessibility -->
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_protocol_dropdown">Select HTTP or HTTPS protocol</string>
+    <string name="cd_clear_text">Clear text</string>
+    <string name="cd_download">Download item for offline playback</string>
+    <string name="cd_downloaded">Item downloaded</string>
+    <string name="cd_download_failed">Download failed</string>
+    <string name="cd_active_downloads_progress">Active downloads progress</string>
+    <string name="cd_downloads_paused">Downloads paused</string>
+    <string name="cd_more_options">More options</string>
+
+    <string name="server_config_protocol_https">https://</string>
+    <string name="server_config_protocol_http">http://</string>
+
+    <!-- Download Foreground Service & Actions -->
+    <string name="download_notification_channel_name">Library Downloads</string>
+    <string name="download_notification_channel_description">Notification channel for tracking offline music download progress.</string>
+    <string name="download_notification_title_downloading">Downloading music…</string>
+    <string name="download_notification_action_pause">Pause</string>
+    <string name="download_notification_action_cancel">Cancel All</string>
+    <plurals name="download_notification_progress_format">
+        <item quantity="one">%1$s (%2$d remaining)</item>
+        <item quantity="other">%1$s (%2$d remaining)</item>
+    </plurals>
+    <string name="download_option_download">Download</string>
+    <string name="download_option_download_all">Download All</string>
+    <string name="download_option_remove">Remove Download</string>
+    <string name="dialog_remove_download_title">Remove Download?</string>
+    <string name="dialog_remove_download_message">Are you sure you want to remove \"%1$s\" from offline storage?</string>
+    <string name="dialog_remove_download_confirm">Remove</string>
+    <string name="dialog_remove_download_cancel">Cancel</string>
+
+    <!-- Downloads Screen & Library Offline Section -->
+    <string name="downloads_screen_title">Offline &amp; Downloads</string>
+    <string name="downloads_section_storage">Storage Usage</string>
+    <string name="downloads_storage_audio">Downloaded Audio</string>
+    <string name="downloads_storage_covers">Offline Covers</string>
+    <string name="downloads_storage_total">Total Offline Used</string>
+    <string name="downloads_storage_free">Available Storage</string>
+    <string name="downloads_active_title_downloading">Downloading Music…</string>
+    <string name="downloads_active_title_paused">Downloads Paused</string>
+    <string name="downloads_active_title_building_queue">Building Queue…</string>
+    <string name="downloads_active_counter_format">Track %1$d of %2$d</string>
+    <plurals name="downloads_active_counter_simple">
+        <item quantity="one">%1$d track in queue</item>
+        <item quantity="other">%1$d tracks in queue</item>
+    </plurals>
+    <string name="downloads_queue_up_next">Up Next in Queue</string>
+    <string name="downloads_progress_with_artist_format">%1$s • %2$s / %3$s</string>
+    <string name="downloads_progress_format">%1$s / %2$s</string>
+    <string name="download_status_queued">Queued</string>
+    <string name="download_status_downloading">Downloading…</string>
+    <string name="download_status_downloaded">Downloaded</string>
+    <string name="download_status_failed">Failed</string>
+    <string name="download_status_not_downloaded">Not Downloaded</string>
+    <plurals name="downloads_queue_more_count">
+        <item quantity="one">+%1$d more in queue</item>
+        <item quantity="other">+%1$d more in queue</item>
+    </plurals>
+    <string name="downloads_failed_section">Failed Downloads (%1$d)</string>
+    <string name="downloads_hero_title">Download Entire Library</string>
+    <string name="downloads_hero_desc">Save all albums and songs from your server for full offline access anywhere without internet.</string>
+    <string name="downloads_btn_start_library">Download Entire Library</string>
+    <string name="downloads_menu_download_library">Download Entire Library</string>
+    <string name="downloads_action_pause">Pause</string>
+    <string name="downloads_action_resume">Resume</string>
+    <string name="downloads_action_cancel">Cancel</string>
+    <string name="downloads_action_retry_failed">Retry Failed</string>
+    <string name="downloads_action_clear_failed">Clear</string>
+    <string name="dialog_download_library_title">Download Entire Library?</string>
+    <string name="dialog_download_library_message">Are you sure you want to download your entire Subsonic library for offline playback? This will fetch all albums and tracks, which may consume substantial storage space and mobile data.</string>
+    <string name="dialog_download_library_confirm">Start Download</string>
+    <string name="dialog_download_library_cancel">Cancel</string>
+    <string name="library_category_offline_title">Offline Mode</string>
+    <string name="library_category_offline_desc">Play downloaded music strictly without internet</string>
+    <string name="library_category_downloads_title">Offline &amp; Downloads</string>
+    <string name="library_category_downloads_desc">Manage active queue and disk space</string>
+
+    <!-- Download Storage Manager Hub -->
+    <string name="downloads_tab_songs">Songs (%1$d)</string>
+    <string name="downloads_tab_albums">Albums (%1$d)</string>
+    <string name="downloads_tab_artists">Artists (%1$d)</string>
+    <string name="downloads_tab_playlists">Playlists (%1$d)</string>
+    <string name="downloads_search_placeholder">Search downloaded content…</string>
+    <string name="downloads_empty_downloaded">No Downloaded Music Yet</string>
+    <string name="downloads_album_subtitle_format">%1$s • %2$s</string>
+    <string name="downloads_artist_subtitle_format">%1$s • %2$s • %3$s</string>
+    <string name="downloads_playlist_subtitle_format">%1$s • %2$s</string>
+    <string name="dialog_delete_album_title">Delete Downloaded Album?</string>
+    <plurals name="dialog_delete_album_message">
+        <item quantity="one">Are you sure you want to delete downloaded album \"%1$s\"? This will free %2$s (%3$d song) from your storage.</item>
+        <item quantity="other">Are you sure you want to delete downloaded album \"%1$s\"? This will free %2$s (%3$d songs) from your storage.</item>
+    </plurals>
+    <string name="dialog_delete_artist_title">Delete Downloaded Artist?</string>
+    <plurals name="dialog_delete_artist_message">
+        <item quantity="one">Are you sure you want to delete all downloaded music for \"%1$s\"? This will free %2$s (%3$d song) from your storage.</item>
+        <item quantity="other">Are you sure you want to delete all downloaded music for \"%1$s\"? This will free %2$s (%3$d songs) from your storage.</item>
+    </plurals>
+    <string name="dialog_delete_playlist_title">Delete Downloaded Playlist?</string>
+    <plurals name="dialog_delete_playlist_message">
+        <item quantity="one">Are you sure you want to delete downloaded playlist \"%1$s\"? This will free %2$s (%3$d song) from your storage.</item>
+        <item quantity="other">Are you sure you want to delete downloaded playlist \"%1$s\"? This will free %2$s (%3$d songs) from your storage.</item>
+    </plurals>
+    <string name="cd_delete_download">Delete download</string>
+    <string name="downloads_menu_remove_all">Remove All Downloads</string>
+    <string name="dialog_remove_all_title">Remove All Downloads?</string>
+    <plurals name="dialog_remove_all_message">
+        <item quantity="one">Are you sure you want to delete all downloaded audio tracks and offline covers? This will free %1$s (%2$d song) from your device.</item>
+        <item quantity="other">Are you sure you want to delete all downloaded audio tracks and offline covers? This will free %1$s (%2$d songs) from your device.</item>
+    </plurals>
+    <string name="dialog_remove_all_confirm">Remove All</string>
+    <string name="sort_size_desc">Largest Size</string>
+    <string name="sort_name_asc">Name (A–Z)</string>
+    <string name="cd_expand_item">Expand item</string>
+    <string name="cd_collapse_item">Collapse item</string>
+    <string name="cd_playlist_options">Playlist options menu</string>
+
+    <!-- Manage Downloads & Hero Storage Card -->
+    <string name="manage_downloads_screen_title">Manage Downloads</string>
+    <string name="manage_downloads_nav_card_title">Manage Downloaded Content</string>
+    <string name="manage_downloads_nav_card_desc">View downloaded albums, artists, songs, and free up storage</string>
+    <string name="downloads_hero_storage_title">Downloaded Storage</string>
+    <string name="downloads_hero_storage_stat_format">%1$s used by Resonance • %2$s available</string>
+    <string name="downloads_hero_content_summary_format">%1$s • %2$s • %3$s</string>
+
+    <plurals name="plural_song_count">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <plurals name="plural_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
+    <plurals name="plural_artist_count">
+        <item quantity="one">%1$d artist</item>
+        <item quantity="other">%1$d artists</item>
+    </plurals>
+
+    <!-- Empty State Placeholders -->
+    <string name="downloads_empty_category_artists_title">No Downloaded Artists</string>
+    <string name="downloads_empty_category_artists_desc">Artists with downloaded music will appear here.</string>
+    <string name="downloads_empty_category_albums_title">No Downloaded Albums</string>
+    <string name="downloads_empty_category_albums_desc">Albums downloaded for offline listening will appear here.</string>
+    <string name="downloads_empty_category_songs_title">No Downloaded Songs</string>
+    <string name="downloads_empty_category_songs_desc">Songs saved for offline playback will appear here.</string>
+    <string name="downloads_empty_category_playlists_title">No Downloaded Playlists</string>
+    <string name="downloads_empty_category_playlists_desc">Playlists downloaded for offline listening will appear here.</string>
+    <string name="downloads_empty_search_title">No Results Found</string>
+    <string name="downloads_empty_search_desc">No downloaded items match your search query.</string>
+
+    <!-- Playlist Management & Options -->
+    <string name="playlist_option_delete">Delete Playlist</string>
+    <string name="dialog_delete_server_playlist_title">Delete Playlist?</string>
+    <string name="dialog_delete_server_playlist_message">Are you sure you want to delete playlist \"%1$s\" from your Subsonic server? This action cannot be undone.</string>
+    <string name="dialog_delete_confirm">Delete</string>
+    <string name="playlist_create_title">Create playlist</string>
+    <string name="playlist_name_label">Playlist name</string>
+    <string name="playlist_create_confirm">Create</string>
+    <string name="cd_create_playlist">Create new playlist</string>
+    <string name="playlist_option_remove_song">Remove from Playlist</string>
+    <string name="add_to_playlist_title">Add to Playlist</string>
+    <string name="add_to_playlist_new_playlist">New playlist</string>
+    <string name="playlist_already_contains_song">Song is already in playlist</string>
+    <string name="playlist_song_added">Added to \"%1$s\"</string>
+    <string name="playlist_song_removed">Removed from \"%1$s\"</string>
+    <string name="dialog_remove_song_from_playlist_title">Remove from Playlist?</string>
+    <string name="dialog_remove_song_from_playlist_message">Are you sure you want to remove \"%1$s\" from playlist \"%2$s\"?</string>
+
+    <!-- Radio & Instant Mix -->
+    <string name="song_option_instant_mix">Instant Mix</string>
+    <string name="artist_option_start_radio">Artist Radio</string>
+    <string name="loading_artist_radio">Starting Artist Radio…</string>
+    <string name="loading_instant_mix">Generating Instant Mix…</string>
+
+    <string name="audio_cache_size_small">Small (256 MB)</string>
+    <string name="audio_cache_size_medium">Medium (512 MB)</string>
+    <string name="audio_cache_size_large">Large (1 GB)</string>
+
+    <string name="settings_audio_cache_change_message">Changes will apply after restarting the app</string>
+    <string name="settings_audio_cache_cleared_message">Audio cache cleared</string>
+
+    <string name="settings_audio_cache_limit_title">Audio Cache Limit</string>
+    <string name="settings_audio_cache_clear_title">Audio Cache</string>
+    <string name="file_size_gb">%1$.1f GB</string>
+    <string name="file_size_mb">%1$.1f MB</string>
+    <string name="file_size_kb">%1$.1f KB</string>
+    <string name="file_size_b">%1$d B</string>
+
+    <string name="action_remove">Remove</string>
 </resources>

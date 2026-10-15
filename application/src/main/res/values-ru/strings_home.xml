@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_greeting_morning">Доброе утро, %1$s</string>
+    <string name="home_greeting_afternoon">Добрый день, %1$s</string>
+    <string name="home_greeting_evening">Добрый вечер, %1$s</string>
+    <string name="home_greeting_night">Доброй ночи, %1$s</string>
+
+    <string name="home_btn_shuffle_all">Перемешать всё</string>
+
+    <string name="home_section_recently_added">Недавно добавленные</string>
+    <string name="home_section_recently_played">Недавно прослушанные</string>
+    <string name="home_section_most_played">Часто прослушиваемые</string>
+    <string name="home_section_random">Рекомендации</string>
+    <string name="home_section_starred">Любимые альбомы</string>
+
+    <string name="home_hero_title">Окунитесь в музыку</string>
+    <string name="home_hero_subtitle">Готовы к прослушиванию?</string>
+    <string name="home_empty_offline_title">Нет скачанной музыки</string>
+    <string name="home_empty_offline_desc">Скачайте альбомы или плейлисты в онлайн-режиме, чтобы слушать их здесь без интернета.</string>
+    <string name="home_empty_online_title">Медиатека пуста</string>
+    <string name="home_empty_online_desc">Добавьте музыку на ваш сервер Subsonic, чтобы здесь появились альбомы и подборки.</string>
+
+    <string name="error_user_not_authenticated">Пользователь не аутентифицирован.</string>
+    <string name="error_loading_failed">Не удалось загрузить данные.</string>
+
+    <string name="cd_profile_icon">Профиль и настройки</string>
+</resources>

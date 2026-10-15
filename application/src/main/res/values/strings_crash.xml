@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">Application Error</string>
+    <string name="crash_subtitle">Resonance encountered an unexpected error and had to close.</string>
+    <string name="crash_feedback_hint">Please copy this error log and share it with the developer by creating an issue on GitHub or sending an email. Your report helps make Resonance better!</string>
+    <string name="crash_log_title">Error Stack Trace</string>
+    <string name="crash_btn_copy_log">Copy Error Log</string>
+    <string name="crash_btn_restart_app">Restart Application</string>
+    <string name="crash_btn_close_app">Close Application</string>
+    <string name="crash_toast_copied">Error log copied to clipboard</string>
+    <string name="crash_clipboard_label">Resonance Crash Log</string>
+    <string name="crash_log_empty">No log data available.</string>
+</resources>

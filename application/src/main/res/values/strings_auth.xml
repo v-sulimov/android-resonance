@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Auth Screen -->
+    <string name="auth_title">Sign In</string>
+    <string name="auth_subtitle">Enter your credentials for</string>
+    <string name="auth_username_label">Username</string>
+    <string name="auth_password_label">Password</string>
+    <string name="btn_sign_in">Sign In</string>
+
+    <!-- Status Messages -->
+    <string name="status_authenticating">Authenticating…</string>
+    <string name="status_error_auth_failed">Authentication failed. Check your username and password.</string>
+    <string name="status_error_empty_fields">Username and password cannot be empty.</string>
+    <string name="status_error_save_credentials">Could not securely save credentials on this device. Please try again.</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_hide_password">Hide password</string>
+    <string name="cd_show_password">Show password</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Auth Screen -->
+    <string name="auth_title">Вход в аккаунт</string>
+    <string name="auth_subtitle">Введите данные для входа на</string>
+    <string name="auth_username_label">Имя пользователя</string>
+    <string name="auth_password_label">Пароль</string>
+    <string name="btn_sign_in">Войти</string>
+
+    <!-- Status Messages -->
+    <string name="status_authenticating">Аутентификация…</string>
+    <string name="status_error_auth_failed">Ошибка аутентификации. Проверьте имя пользователя и пароль.</string>
+    <string name="status_error_empty_fields">Имя пользователя и пароль не могут быть пустыми.</string>
+    <string name="status_error_save_credentials">Не удалось безопасно сохранить учётные данные на этом устройстве. Попробуйте ещё раз.</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_hide_password">Скрыть пароль</string>
+    <string name="cd_show_password">Показать пароль</string>
+</resources>

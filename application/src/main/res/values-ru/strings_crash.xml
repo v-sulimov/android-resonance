@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">Ошибка приложения</string>
+    <string name="crash_subtitle">В работе Resonance произошла непредвиденная ошибка.</string>
+    <string name="crash_feedback_hint">Пожалуйста, скопируйте этот лог ошибки и отправьте его разработчику через GitHub Issue или по электронной почте. Ваше сообщение поможет сделать Resonance лучше!</string>
+    <string name="crash_log_title">Стек-трейс ошибки</string>
+    <string name="crash_btn_copy_log">Скопировать лог ошибки</string>
+    <string name="crash_btn_restart_app">Перезапустить приложение</string>
+    <string name="crash_btn_close_app">Закрыть приложение</string>
+    <string name="crash_toast_copied">Лог ошибки скопирован в буфер обмена</string>
+    <string name="crash_clipboard_label">Лог ошибки Resonance</string>
+    <string name="crash_log_empty">Нет данных об ошибке.</string>
+</resources>

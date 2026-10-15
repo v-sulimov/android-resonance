@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Details Screens General -->
+    <string name="album_details_title">Album</string>
+    <string name="artist_details_title">Artist</string>
+    <string name="playlist_details_title">Playlist</string>
+
+    <string name="btn_play">Play</string>
+    <string name="section_tracks">Tracks</string>
+    <string name="section_albums">Albums</string>
+
+    <string name="bullet_separated_format">%1$s • %2$s</string>
+
+    <!-- Album Details Empty States -->
+    <string name="album_empty_not_found_title">Album not found</string>
+    <string name="album_empty_not_found_desc">This album could not be found on your server.</string>
+    <string name="album_empty_offline_title">Album unavailable offline</string>
+    <string name="album_empty_offline_desc">Download this album to listen to it without an internet connection.</string>
+
+    <!-- Artist Details Empty States -->
+    <string name="artist_empty_not_found_title">Artist not found</string>
+    <string name="artist_empty_not_found_desc">This artist could not be found on your server.</string>
+    <string name="artist_empty_offline_title">Artist unavailable offline</string>
+    <string name="artist_empty_offline_desc">Download this artist to listen to their music without an internet connection.</string>
+
+    <!-- Playlist Details Empty States -->
+    <string name="playlist_empty_not_found_title">Playlist not found</string>
+    <string name="playlist_empty_not_found_desc">This playlist could not be found on your server.</string>
+    <string name="playlist_empty_offline_title">Playlist unavailable offline</string>
+    <string name="playlist_empty_offline_desc">Download this playlist to listen to it without an internet connection.</string>
+
+    <!-- Content Descriptions for Accessibility -->
+    <string name="cd_album_cover">Album artwork</string>
+    <string name="cd_artist_avatar">Artist picture</string>
+    <string name="cd_playlist_cover">Playlist artwork</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Details Screens General -->
+    <string name="album_details_title">Альбом</string>
+    <string name="artist_details_title">Исполнитель</string>
+    <string name="playlist_details_title">Плейлист</string>
+
+    <string name="btn_play">Слушать</string>
+    <string name="section_tracks">Треки</string>
+    <string name="section_albums">Альбомы</string>
+
+    <string name="bullet_separated_format">%1$s • %2$s</string>
+
+    <!-- Album Details Empty States -->
+    <string name="album_empty_not_found_title">Альбом не найден</string>
+    <string name="album_empty_not_found_desc">Этот альбом не найден на вашем сервере.</string>
+    <string name="album_empty_offline_title">Альбом недоступен офлайн</string>
+    <string name="album_empty_offline_desc">Скачайте этот альбом, чтобы слушать его без интернета.</string>
+
+    <!-- Artist Details Empty States -->
+    <string name="artist_empty_not_found_title">Исполнитель не найден</string>
+    <string name="artist_empty_not_found_desc">Этот исполнитель не найден на вашем сервере.</string>
+    <string name="artist_empty_offline_title">Исполнитель недоступен офлайн</string>
+    <string name="artist_empty_offline_desc">Скачайте треки этого исполнителя, чтобы слушать его музыку без интернета.</string>
+
+    <!-- Playlist Details Empty States -->
+    <string name="playlist_empty_not_found_title">Плейлист не найден</string>
+    <string name="playlist_empty_not_found_desc">Этот плейлист не найден на вашем сервере.</string>
+    <string name="playlist_empty_offline_title">Плейлист недоступен офлайн</string>
+    <string name="playlist_empty_offline_desc">Скачайте этот плейлист, чтобы слушать его без интернета.</string>
+
+    <!-- Content Descriptions for Accessibility -->
+    <string name="cd_album_cover">Обложка альбома</string>
+    <string name="cd_artist_avatar">Фотография исполнителя</string>
+    <string name="cd_playlist_cover">Обложка плейлиста</string>
+</resources>

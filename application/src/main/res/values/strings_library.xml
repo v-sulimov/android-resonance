@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_screen_title">Library</string>
+
+    <!-- Categories -->
+    <string name="library_category_albums_title">Albums</string>
+    <string name="library_category_albums_desc">Browse your music collection by album</string>
+
+    <string name="library_category_artists_title">Artists</string>
+    <string name="library_category_artists_desc">Explore artists and their discographies</string>
+
+    <string name="library_category_playlists_title">Playlists</string>
+    <string name="library_category_playlists_desc">Your personal music playlists</string>
+
+    <string name="library_category_favorites_title">Favorites</string>
+    <string name="library_category_favorites_desc">Your favorite and starred tracks</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_search">Search</string>
+    <string name="cd_clear_search">Clear search text</string>
+    <string name="cd_sort">Sort options</string>
+    <string name="cd_grid_view">Switch to grid view</string>
+    <string name="cd_list_view">Switch to list view</string>
+    <string name="cd_scroll_to_top">Scroll to top</string>
+
+    <!-- State Layouts & Controls -->
+    <string name="btn_retry">Retry</string>
+    <string name="btn_switch_to_offline">Switch to Offline Mode</string>
+    <string name="btn_go_online">Go Online</string>
+    <string name="dialog_turn_off_offline_title">Turn Off Offline Mode?</string>
+    <string name="dialog_turn_off_offline_message">Do you want to exit Offline Mode and connect back to your Subsonic music server?</string>
+    <string name="cd_offline_indicator">Offline mode active. Tap to turn off.</string>
+    <string name="btn_shuffle">Shuffle All</string>
+    <string name="error_connection_title">Unable to Connect</string>
+    <string name="error_network_connection">Could not connect to the server. Please check your network connection.</string>
+    <string name="search_placeholder">Search in %1$s…</string>
+    <string name="search_prompt_albums_title">Search Albums</string>
+    <string name="search_prompt_albums_desc">Search albums by title or artist name</string>
+    <string name="search_prompt_artists_title">Search Artists</string>
+    <string name="search_prompt_artists_desc">Search artists by name</string>
+    <string name="search_prompt_favorites_title">Search Favorites</string>
+    <string name="search_prompt_favorites_desc">Search across your favorite songs, albums, and artists</string>
+
+    <!-- Sort Bottom Sheet -->
+    <string name="sort_title">Sort by</string>
+    <string name="sort_ascending">Ascending</string>
+    <string name="sort_descending">Descending</string>
+    <string name="sort_name">Name (A–Z)</string>
+    <string name="sort_artist">Artist</string>
+    <string name="sort_duration">Duration</string>
+    <string name="sort_song_count">Song Count</string>
+    <string name="sort_album_count">Album Count</string>
+
+    <!-- Empty States -->
+    <string name="empty_albums_title">No albums found</string>
+    <string name="empty_albums_desc">Your album collection appears to be empty.</string>
+    <string name="empty_albums_search_desc">No albums match your search query.</string>
+    <string name="empty_albums_offline_desc">Download albums to listen to them offline.</string>
+    <string name="empty_artists_title">No artists found</string>
+    <string name="empty_artists_desc">No artists were found on your server.</string>
+    <string name="empty_artists_search_desc">No artists match your search query.</string>
+    <string name="empty_artists_offline_desc">Download artists to listen to them offline.</string>
+    <string name="empty_songs_title">No songs found</string>
+    <string name="empty_songs_desc">No songs were found in your music library.</string>
+    <string name="empty_songs_search_desc">No songs match your search query.</string>
+    <string name="empty_songs_offline_desc">Download songs to listen to them offline.</string>
+    <string name="empty_playlists_title">No playlists found</string>
+    <string name="empty_playlists_desc">You haven\'t created or saved any playlists yet.</string>
+    <string name="empty_playlists_search_desc">No playlists match your search query.</string>
+    <string name="empty_playlists_offline_desc">Download playlists to listen to them offline.</string>
+    <string name="empty_favorites_title">No favorites yet</string>
+    <string name="empty_favorites_desc">Star your favorite songs, albums, or artists to see them here.</string>
+    <string name="empty_favorites_search_desc">No favorites match your search query.</string>
+    <string name="empty_favorites_offline_desc">Download your favorite music to see it here offline.</string>
+
+    <!-- Favorites Filter Chips -->
+    <string name="favorites_filter_all">All</string>
+    <string name="favorites_filter_songs">Songs</string>
+    <string name="favorites_filter_albums">Albums</string>
+    <string name="favorites_filter_artists">Artists</string>
+
+    <!-- Item Subtitles & Formats -->
+    <plurals name="song_count_format">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <plurals name="album_count_format">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
+    <plurals name="item_count_format">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <string name="unknown_artist">Unknown Artist</string>
+    <string name="unknown_album">Unknown Album</string>
+    <string name="unknown_title">Unknown Title</string>
+</resources>

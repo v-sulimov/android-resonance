@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Server Config Screen -->
+    <string name="server_config_title">Подключение к серверу</string>
+    <string name="server_config_subtitle">Введите URL-адрес вашего сервера Subsonic.</string>
+    <string name="server_url_label">Адрес сервера</string>
+    <string name="server_url_hint">music.example.com</string>
+    <string name="btn_test_connection">Проверить соединение</string>
+    <string name="btn_continue">Перейти ко входу</string>
+
+    <!-- Status Messages -->
+    <string name="status_testing">Проверка соединения…</string>
+    <string name="status_success">Соединение успешно установлено! Версия сервера: %1$s</string>
+    <string name="status_unknown_version">Неизвестно</string>
+    <string name="status_error_invalid_url">Пожалуйста, введите корректный адрес сервера (например, music.example.com).</string>
+    <string name="status_error_connection">Не удалось подключиться к серверу. Проверьте URL и сетевое подключение.</string>
+</resources>

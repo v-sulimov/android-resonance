@@ -1,0 +1,242 @@
+<resources>
+    <string name="application_name">Resonance</string>
+
+    <!-- Welcome Screen -->
+    <string name="welcome_title">Resonance</string>
+    <string name="welcome_subtitle">Быстрый, бесплатный и открытый клиент для вашего музыкального сервера Subsonic.</string>
+    <string name="welcome_value_free_title">100% бесплатно и навсегда</string>
+    <string name="welcome_value_free_desc">Никаких подписок, платных функций и рекламы. Только ваша музыка.</string>
+    <string name="welcome_value_open_title">Открытый исходный код</string>
+    <string name="welcome_value_open_desc">Прозрачность и развитие сообществом. Каждый может проверить код или внести свой вклад.</string>
+    <string name="welcome_value_privacy_title">Полная конфиденциальность</string>
+    <string name="welcome_value_privacy_desc">Отсутствие телеметрии и отслеживания. Ваши данные передаются строго между устройством и сервером.</string>
+    <string name="welcome_btn_get_started">Начать</string>
+
+    <!-- Nearby Devices Permission Screen -->
+    <string name="nearby_devices_permission_title">Подключение к устройствам поблизости</string>
+    <string name="nearby_devices_permission_subtitle">Приложению Resonance требуется разрешение для обнаружения и подключения к серверам Subsonic в вашей локальной сети.</string>
+    <string name="nearby_devices_permission_discovery_title">Поиск локальных серверов</string>
+    <string name="nearby_devices_permission_discovery_desc">Поиск и подключение к серверам Subsonic в вашей сети Wi-Fi.</string>
+    <string name="nearby_devices_permission_streaming_title">Стриминг в локальной сети</string>
+    <string name="nearby_devices_permission_streaming_desc">Воспроизведение музыки напрямую из локальной сети без доступа в интернет.</string>
+    <string name="nearby_devices_permission_btn_continue">Продолжить</string>
+
+    <!-- Notification Permission Screen -->
+    <string name="notification_permission_title">Включить уведомления</string>
+    <string name="notification_permission_subtitle">Resonance использует уведомления для отображения управления плеером и отслеживания загрузок.</string>
+    <string name="notification_permission_player_title">Фоновый медиаплеер</string>
+    <string name="notification_permission_player_desc">Управляйте воспроизведением, смотрите информацию о треке и переключайте песни прямо с экрана блокировки и из строки состояния.</string>
+    <string name="notification_permission_downloads_title">Статус офлайн-загрузок</string>
+    <string name="notification_permission_downloads_desc">Отслеживайте прогресс сохраняемых альбомов, плейлистов и треков в реальном времени.</string>
+    <string name="notification_permission_btn_continue">Продолжить</string>
+
+    <!-- Content Descriptions for Accessibility -->
+    <string name="cd_back">Назад</string>
+    <string name="cd_protocol_dropdown">Выбор протокола HTTP или HTTPS</string>
+    <string name="cd_clear_text">Очистить текст</string>
+    <string name="cd_download">Скачать для офлайн-прослушивания</string>
+    <string name="cd_downloaded">Скачано</string>
+    <string name="cd_download_failed">Ошибка скачивания</string>
+    <string name="cd_active_downloads_progress">Прогресс активных загрузок</string>
+    <string name="cd_downloads_paused">Загрузки приостановлены</string>
+    <string name="cd_more_options">Дополнительные действия</string>
+
+    <string name="server_config_protocol_https">https://</string>
+    <string name="server_config_protocol_http">http://</string>
+
+    <!-- Download Foreground Service & Actions -->
+    <string name="download_notification_channel_name">Загрузка музыки</string>
+    <string name="download_notification_channel_description">Канал уведомлений для отслеживания прогресса скачивания музыки.</string>
+    <string name="download_notification_title_downloading">Скачивание музыки…</string>
+    <string name="download_notification_action_pause">Пауза</string>
+    <string name="download_notification_action_cancel">Отменить все</string>
+    <plurals name="download_notification_progress_format">
+        <item quantity="one">%1$s (осталась %2$d)</item>
+        <item quantity="few">%1$s (осталось %2$d)</item>
+        <item quantity="many">%1$s (осталось %2$d)</item>
+        <item quantity="other">%1$s (осталось %2$d)</item>
+    </plurals>
+    <string name="download_option_download">Скачать</string>
+    <string name="download_option_download_all">Скачать всё</string>
+    <string name="download_option_remove">Удалить загрузку</string>
+    <string name="dialog_remove_download_title">Удалить загрузку?</string>
+    <string name="dialog_remove_download_message">Вы уверены, что хотите удалить «%1$s» из памяти устройства?</string>
+    <string name="dialog_remove_download_confirm">Удалить</string>
+    <string name="dialog_remove_download_cancel">Отмена</string>
+
+    <!-- Downloads Screen & Library Offline Section -->
+    <string name="downloads_screen_title">Офлайн и загрузки</string>
+    <string name="downloads_section_storage">Использование памяти</string>
+    <string name="downloads_storage_audio">Скачанная музыка</string>
+    <string name="downloads_storage_covers">Офлайн-обложки</string>
+    <string name="downloads_storage_total">Всего занято офлайн</string>
+    <string name="downloads_storage_free">Свободная память</string>
+    <string name="downloads_active_title_downloading">Скачивание музыки…</string>
+    <string name="downloads_active_title_paused">Загрузки приостановлены</string>
+    <string name="downloads_active_title_building_queue">Формирование очереди…</string>
+    <string name="downloads_active_counter_format">Трек %1$d из %2$d</string>
+    <plurals name="downloads_active_counter_simple">
+        <item quantity="one">%1$d трек в очереди</item>
+        <item quantity="few">%1$d трека в очереди</item>
+        <item quantity="many">%1$d треков в очереди</item>
+        <item quantity="other">%1$d трека в очереди</item>
+    </plurals>
+    <string name="downloads_queue_up_next">Далее в очереди</string>
+    <string name="downloads_progress_with_artist_format">%1$s • %2$s / %3$s</string>
+    <string name="downloads_progress_format">%1$s / %2$s</string>
+    <string name="download_status_queued">В очереди</string>
+    <string name="download_status_downloading">Скачивание…</string>
+    <string name="download_status_downloaded">Скачано</string>
+    <string name="download_status_failed">Ошибка</string>
+    <string name="download_status_not_downloaded">Не скачано</string>
+    <plurals name="downloads_queue_more_count">
+        <item quantity="one">Ещё %1$d трек в очереди</item>
+        <item quantity="few">Ещё %1$d трека в очереди</item>
+        <item quantity="many">Ещё %1$d треков в очереди</item>
+        <item quantity="other">Ещё %1$d трека в очереди</item>
+    </plurals>
+    <string name="downloads_failed_section">Ошибки загрузки (%1$d)</string>
+    <string name="downloads_hero_title">Скачать всю медиатеку</string>
+    <string name="downloads_hero_desc">Сохраните все альбомы и треки с сервера для полного офлайн-доступа в любом месте без интернета.</string>
+    <string name="downloads_btn_start_library">Скачать всю медиатеку</string>
+    <string name="downloads_menu_download_library">Скачать всю медиатеку</string>
+    <string name="downloads_action_pause">Пауза</string>
+    <string name="downloads_action_resume">Возобновить</string>
+    <string name="downloads_action_cancel">Отмена</string>
+    <string name="downloads_action_retry_failed">Повторить</string>
+    <string name="downloads_action_clear_failed">Очистить</string>
+    <string name="dialog_download_library_title">Скачать всю медиатеку?</string>
+    <string name="dialog_download_library_message">Вы уверены, что хотите скачать всю медиатеку Subsonic для офлайн-прослушивания? Это загрузит все альбомы и треки, что может потребовать значительного объёма памяти и мобильного трафика.</string>
+    <string name="dialog_download_library_confirm">Начать скачивание</string>
+    <string name="dialog_download_library_cancel">Отмена</string>
+    <string name="library_category_offline_title">Автономный режим</string>
+    <string name="library_category_offline_desc">Воспроизведение скачанной музыки строго без интернета</string>
+    <string name="library_category_downloads_title">Офлайн и загрузки</string>
+    <string name="library_category_downloads_desc">Управление активной очередью и памятью устройства</string>
+
+    <!-- Download Storage Manager Hub -->
+    <string name="downloads_tab_songs">Треки (%1$d)</string>
+    <string name="downloads_tab_albums">Альбомы (%1$d)</string>
+    <string name="downloads_tab_artists">Исполнители (%1$d)</string>
+    <string name="downloads_tab_playlists">Плейлисты (%1$d)</string>
+    <string name="downloads_search_placeholder">Поиск среди скачанного…</string>
+    <string name="downloads_empty_downloaded">Музыка ещё не скачана</string>
+    <string name="downloads_album_subtitle_format">%1$s • %2$s</string>
+    <string name="downloads_artist_subtitle_format">%1$s • %2$s • %3$s</string>
+    <string name="downloads_playlist_subtitle_format">%1$s • %2$s</string>
+    <string name="dialog_delete_album_title">Удалить скачанный альбом?</string>
+    <plurals name="dialog_delete_album_message">
+        <item quantity="one">Вы уверены, что хотите удалить скачанный альбом «%1$s»? Это освободит %2$s (%3$d трек) в хранилище.</item>
+        <item quantity="few">Вы уверены, что хотите удалить скачанный альбом «%1$s»? Это освободит %2$s (%3$d трека) в хранилище.</item>
+        <item quantity="many">Вы уверены, что хотите удалить скачанный альбом «%1$s»? Это освободит %2$s (%3$d треков) в хранилище.</item>
+        <item quantity="other">Вы уверены, что хотите удалить скачанный альбом «%1$s»? Это освободит %2$s (%3$d трека) в хранилище.</item>
+    </plurals>
+    <string name="dialog_delete_artist_title">Удалить скачанного исполнителя?</string>
+    <plurals name="dialog_delete_artist_message">
+        <item quantity="one">Вы уверены, что хотите удалить всю скачанную музыку исполнителя «%1$s»? Это освободит %2$s (%3$d трек) в хранилище.</item>
+        <item quantity="few">Вы уверены, что хотите удалить всю скачанную музыку исполнителя «%1$s»? Это освободит %2$s (%3$d трека) в хранилище.</item>
+        <item quantity="many">Вы уверены, что хотите удалить всю скачанную музыку исполнителя «%1$s»? Это освободит %2$s (%3$d треков) в хранилище.</item>
+        <item quantity="other">Вы уверены, что хотите удалить всю скачанную музыку исполнителя «%1$s»? Это освободит %2$s (%3$d трека) в хранилище.</item>
+    </plurals>
+    <string name="dialog_delete_playlist_title">Удалить скачанный плейлист?</string>
+    <plurals name="dialog_delete_playlist_message">
+        <item quantity="one">Вы уверены, что хотите удалить скачанный плейлист «%1$s»? Это освободит %2$s (%3$d трек) в хранилище.</item>
+        <item quantity="few">Вы уверены, что хотите удалить скачанный плейлист «%1$s»? Это освободит %2$s (%3$d трека) в хранилище.</item>
+        <item quantity="many">Вы уверены, что хотите удалить скачанный плейлист «%1$s»? Это освободит %2$s (%3$d треков) в хранилище.</item>
+        <item quantity="other">Вы уверены, что хотите удалить скачанный плейлист «%1$s»? Это освободит %2$s (%3$d трека) в хранилище.</item>
+    </plurals>
+    <string name="cd_delete_download">Удалить загрузку</string>
+    <string name="downloads_menu_remove_all">Удалить все загрузки</string>
+    <string name="dialog_remove_all_title">Удалить все загрузки?</string>
+    <plurals name="dialog_remove_all_message">
+        <item quantity="one">Вы уверены, что хотите удалить все скачанные треки и обложки? Это освободит %1$s (%2$d трек) на устройстве.</item>
+        <item quantity="few">Вы уверены, что хотите удалить все скачанные треки и обложки? Это освободит %1$s (%2$d трека) на устройстве.</item>
+        <item quantity="many">Вы уверены, что хотите удалить все скачанные треки и обложки? Это освободит %1$s (%2$d треков) на устройстве.</item>
+        <item quantity="other">Вы уверены, что хотите удалить все скачанные треки и обложки? Это освободит %1$s (%2$d трека) на устройстве.</item>
+    </plurals>
+    <string name="dialog_remove_all_confirm">Удалить всё</string>
+    <string name="sort_size_desc">По размеру</string>
+    <string name="sort_name_asc">Название (А–Я)</string>
+    <string name="cd_expand_item">Развернуть</string>
+    <string name="cd_collapse_item">Свернуть</string>
+    <string name="cd_playlist_options">Меню опций плейлиста</string>
+
+    <!-- Manage Downloads & Hero Storage Card -->
+    <string name="manage_downloads_screen_title">Управление загрузками</string>
+    <string name="manage_downloads_nav_card_title">Управление скачанным контентом</string>
+    <string name="manage_downloads_nav_card_desc">Просмотр скачанных альбомов, исполнителей, треков и очистка памяти</string>
+    <string name="downloads_hero_storage_title">Память офлайн-хранилища</string>
+    <string name="downloads_hero_storage_stat_format">%1$s используется Resonance • %2$s свободно</string>
+    <string name="downloads_hero_content_summary_format">%1$s • %2$s • %3$s</string>
+
+    <plurals name="plural_song_count">
+        <item quantity="one">%1$d трек</item>
+        <item quantity="few">%1$d трека</item>
+        <item quantity="many">%1$d треков</item>
+        <item quantity="other">%1$d трека</item>
+    </plurals>
+    <plurals name="plural_album_count">
+        <item quantity="one">%1$d альбом</item>
+        <item quantity="few">%1$d альбома</item>
+        <item quantity="many">%1$d альбомов</item>
+        <item quantity="other">%1$d альбома</item>
+    </plurals>
+    <plurals name="plural_artist_count">
+        <item quantity="one">%1$d исполнитель</item>
+        <item quantity="few">%1$d исполнителя</item>
+        <item quantity="many">%1$d исполнителей</item>
+        <item quantity="other">%1$d исполнителя</item>
+    </plurals>
+
+    <!-- Empty State Placeholders -->
+    <string name="downloads_empty_category_artists_title">Нет скачанных исполнителей</string>
+    <string name="downloads_empty_category_artists_desc">Исполнители со скачанной музыкой появятся здесь.</string>
+    <string name="downloads_empty_category_albums_title">Нет скачанных альбомов</string>
+    <string name="downloads_empty_category_albums_desc">Альбомы, скачанные для офлайн-прослушивания, появятся здесь.</string>
+    <string name="downloads_empty_category_songs_title">Нет скачанных треков</string>
+    <string name="downloads_empty_category_songs_desc">Треки, сохранённые для офлайн-прослушивания, появятся здесь.</string>
+    <string name="downloads_empty_category_playlists_title">Нет скачанных плейлистов</string>
+    <string name="downloads_empty_category_playlists_desc">Плейлисты, скачанные для офлайн-прослушивания, появятся здесь.</string>
+    <string name="downloads_empty_search_title">Ничего не найдено</string>
+    <string name="downloads_empty_search_desc">Ни один скачанный объект не соответствует вашему запросу.</string>
+
+    <!-- Playlist Management & Options -->
+    <string name="playlist_option_delete">Удалить плейлист</string>
+    <string name="dialog_delete_server_playlist_title">Удалить плейлист?</string>
+    <string name="dialog_delete_server_playlist_message">Вы уверены, что хотите удалить плейлист «%1$s» с вашего сервера Subsonic? Это действие нельзя отменить.</string>
+    <string name="dialog_delete_confirm">Удалить</string>
+    <string name="playlist_create_title">Создать плейлист</string>
+    <string name="playlist_name_label">Название плейлиста</string>
+    <string name="playlist_create_confirm">Создать</string>
+    <string name="cd_create_playlist">Создать новый плейлист</string>
+    <string name="playlist_option_remove_song">Удалить из плейлиста</string>
+    <string name="add_to_playlist_title">Добавить в плейлист</string>
+    <string name="add_to_playlist_new_playlist">Новый плейлист</string>
+    <string name="playlist_already_contains_song">Трек уже находится в плейлисте</string>
+    <string name="playlist_song_added">Добавлено в «%1$s»</string>
+    <string name="playlist_song_removed">Удалено из «%1$s»</string>
+    <string name="dialog_remove_song_from_playlist_title">Удалить из плейлиста?</string>
+    <string name="dialog_remove_song_from_playlist_message">Вы уверены, что хотите удалить «%1$s» из плейлиста «%2$s»?</string>
+
+    <!-- Radio & Instant Mix -->
+    <string name="song_option_instant_mix">Мгновенный микс</string>
+    <string name="artist_option_start_radio">Радио исполнителя</string>
+    <string name="loading_artist_radio">Запуск радио исполнителя…</string>
+    <string name="loading_instant_mix">Создание микса…</string>
+
+    <string name="audio_cache_size_small">Малый (256 МБ)</string>
+    <string name="audio_cache_size_medium">Средний (512 МБ)</string>
+    <string name="audio_cache_size_large">Большой (1 ГБ)</string>
+
+    <string name="settings_audio_cache_change_message">Изменения применятся после перезапуска приложения</string>
+    <string name="settings_audio_cache_cleared_message">Аудиокэш очищен</string>
+
+    <string name="settings_audio_cache_limit_title">Лимит аудиокэша</string>
+    <string name="settings_audio_cache_clear_title">Аудиокэш</string>
+    <string name="file_size_gb">%1$.1f ГБ</string>
+    <string name="file_size_mb">%1$.1f МБ</string>
+    <string name="file_size_kb">%1$.1f КБ</string>
+    <string name="file_size_b">%1$d Б</string>
+
+    <string name="action_remove">Удалить</string>
+</resources>

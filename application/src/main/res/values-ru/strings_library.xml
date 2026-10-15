@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_screen_title">Медиатека</string>
+
+    <!-- Categories -->
+    <string name="library_category_albums_title">Альбомы</string>
+    <string name="library_category_albums_desc">Просмотр музыкальной коллекции по альбомам</string>
+
+    <string name="library_category_artists_title">Исполнители</string>
+    <string name="library_category_artists_desc">Исполнители и их дискография</string>
+
+    <string name="library_category_playlists_title">Плейлисты</string>
+    <string name="library_category_playlists_desc">Ваши персональные музыкальные плейлисты</string>
+
+    <string name="library_category_favorites_title">Избранное</string>
+    <string name="library_category_favorites_desc">Ваши любимые и отмеченные треки</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_search">Поиск</string>
+    <string name="cd_clear_search">Очистить текст поиска</string>
+    <string name="cd_sort">Параметры сортировки</string>
+    <string name="cd_grid_view">Переключить на сетку</string>
+    <string name="cd_list_view">Переключить на список</string>
+    <string name="cd_scroll_to_top">Прокрутить наверх</string>
+
+    <!-- State Layouts & Controls -->
+    <string name="btn_retry">Повторить</string>
+    <string name="btn_switch_to_offline">Перейти в автономный режим</string>
+    <string name="btn_go_online">Выйти в сеть</string>
+    <string name="dialog_turn_off_offline_title">Отключить автономный режим?</string>
+    <string name="dialog_turn_off_offline_message">Вы хотите выйти из автономного режима и снова подключиться к серверу Subsonic?</string>
+    <string name="cd_offline_indicator">Автономный режим активен. Нажмите, чтобы отключить.</string>
+    <string name="btn_shuffle">Перемешать всё</string>
+    <string name="error_connection_title">Не удалось подключиться</string>
+    <string name="error_network_connection">Не удалось подключиться к серверу. Пожалуйста, проверьте сетевое подключение.</string>
+    <string name="search_placeholder">Поиск в разделе «%1$s»…</string>
+    <string name="search_prompt_albums_title">Поиск альбомов</string>
+    <string name="search_prompt_albums_desc">Поиск альбомов по названию или имени исполнителя</string>
+    <string name="search_prompt_artists_title">Поиск исполнителей</string>
+    <string name="search_prompt_artists_desc">Поиск исполнителей по имени</string>
+    <string name="search_prompt_favorites_title">Поиск в избранном</string>
+    <string name="search_prompt_favorites_desc">Поиск среди любимых треков, альбомов и исполнителей</string>
+
+    <!-- Sort Bottom Sheet -->
+    <string name="sort_title">Сортировка</string>
+    <string name="sort_ascending">По возрастанию</string>
+    <string name="sort_descending">По убыванию</string>
+    <string name="sort_name">Название (А–Я)</string>
+    <string name="sort_artist">Исполнитель</string>
+    <string name="sort_duration">Длительность</string>
+    <string name="sort_song_count">Количество треков</string>
+    <string name="sort_album_count">Количество альбомов</string>
+
+    <!-- Empty States -->
+    <string name="empty_albums_title">Альбомы не найдены</string>
+    <string name="empty_albums_desc">Ваша коллекция альбомов пуста.</string>
+    <string name="empty_albums_search_desc">По вашему запросу альбомы не найдены.</string>
+    <string name="empty_albums_offline_desc">Скачайте альбомы, чтобы слушать их без интернета.</string>
+    <string name="empty_artists_title">Исполнители не найдены</string>
+    <string name="empty_artists_desc">Исполнители на вашем сервере не найдены.</string>
+    <string name="empty_artists_search_desc">По вашему запросу исполнители не найдены.</string>
+    <string name="empty_artists_offline_desc">Скачайте треки исполнителей, чтобы слушать их без интернета.</string>
+    <string name="empty_songs_title">Треки не найдены</string>
+    <string name="empty_songs_desc">Треки в вашей медиатеке не найдены.</string>
+    <string name="empty_songs_search_desc">По вашему запросу треки не найдены.</string>
+    <string name="empty_songs_offline_desc">Скачайте треки, чтобы слушать их без интернета.</string>
+    <string name="empty_playlists_title">Плейлисты не найдены</string>
+    <string name="empty_playlists_desc">Вы ещё не создали и не сохранили ни одного плейлиста.</string>
+    <string name="empty_playlists_search_desc">По вашему запросу плейлисты не найдены.</string>
+    <string name="empty_playlists_offline_desc">Скачайте плейлисты, чтобы слушать их без интернета.</string>
+    <string name="empty_favorites_title">Избранного пока нет</string>
+    <string name="empty_favorites_desc">Отмечайте треки, альбомы или исполнителей значком «Избранное», чтобы они появились здесь.</string>
+    <string name="empty_favorites_search_desc">В избранном ничего не найдено по вашему запросу.</string>
+    <string name="empty_favorites_offline_desc">Скачайте избранную музыку, чтобы видеть её здесь без интернета.</string>
+
+    <!-- Favorites Filter Chips -->
+    <string name="favorites_filter_all">Всё</string>
+    <string name="favorites_filter_songs">Треки</string>
+    <string name="favorites_filter_albums">Альбомы</string>
+    <string name="favorites_filter_artists">Исполнители</string>
+
+    <!-- Item Subtitles & Formats -->
+    <plurals name="song_count_format">
+        <item quantity="one">%1$d трек</item>
+        <item quantity="few">%1$d трека</item>
+        <item quantity="many">%1$d треков</item>
+        <item quantity="other">%1$d трека</item>
+    </plurals>
+    <plurals name="album_count_format">
+        <item quantity="one">%1$d альбом</item>
+        <item quantity="few">%1$d альбома</item>
+        <item quantity="many">%1$d альбомов</item>
+        <item quantity="other">%1$d альбома</item>
+    </plurals>
+    <plurals name="item_count_format">
+        <item quantity="one">%1$d объект</item>
+        <item quantity="few">%1$d объекта</item>
+        <item quantity="many">%1$d объектов</item>
+        <item quantity="other">%1$d объекта</item>
+    </plurals>
+    <string name="unknown_artist">Неизвестный исполнитель</string>
+    <string name="unknown_album">Неизвестный альбом</string>
+    <string name="unknown_title">Без названия</string>
+</resources>

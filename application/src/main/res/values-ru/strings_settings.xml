@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_screen_title">Настройки</string>
+
+    <!-- Account Section -->
+    <string name="settings_account_user_prefix">Вы вошли как %1$s</string>
+    <string name="settings_account_server_prefix">Сервер: %1$s</string>
+    <string name="settings_account_placeholder">—</string>
+
+    <!-- Appearance Section -->
+    <string name="settings_section_appearance">Внешний вид</string>
+    <string name="settings_theme_title">Тема приложения</string>
+    <string name="settings_theme_system">Системная</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_dynamic_color_title">Динамические цвета</string>
+    <string name="settings_dynamic_color_desc">Цвета обоев рабочего стола (Android 12+)</string>
+    <string name="settings_dynamic_color_unsupported_desc">Не поддерживается в этой версии Android</string>
+    <string name="settings_accent_color_title">Цветовой акцент</string>
+    <string name="settings_accent_color_disabled_desc">Управляется динамическими цветами</string>
+    <string name="settings_accent_violet">Фиолетовый</string>
+    <string name="settings_accent_blue">Синий</string>
+    <string name="settings_accent_teal">Бирюзовый</string>
+    <string name="settings_accent_green">Зелёный</string>
+    <string name="settings_accent_yellow">Жёлтый</string>
+    <string name="settings_accent_orange">Оранжевый</string>
+    <string name="settings_accent_red">Красный</string>
+    <string name="settings_accent_pink">Розовый</string>
+    <string name="settings_accent_brown">Коричневый</string>
+    <string name="settings_accent_neutral">Нейтральный</string>
+
+    <!-- Storage & Cache Section -->
+    <string name="settings_section_storage">Память и кэш</string>
+    <string name="settings_cache_title">Кэш обложек</string>
+    <string name="settings_cache_desc">Занято на диске: %1$s</string>
+    <string name="settings_btn_clear">Очистить</string>
+    <string name="settings_cache_cleared_message">Кэш изображений очищен</string>
+
+    <!-- About Section -->
+    <string name="settings_section_about">О приложении</string>
+    <string name="settings_app_name">Resonance</string>
+    <string name="settings_app_version_format">Версия %1$s</string>
+
+    <!-- Sign Out Section & Dialog -->
+    <string name="settings_sign_out_title">Выйти из аккаунта</string>
+    <string name="settings_sign_out_desc">Выйти с сервера Subsonic</string>
+    <string name="settings_sign_out_dialog_title">Выйти из аккаунта?</string>
+    <string name="settings_sign_out_dialog_desc">Вы уверены, что хотите выйти? Вам потребуется заново ввести учётные данные сервера.</string>
+    <string name="settings_signing_out_loading">Выход из аккаунта…</string>
+    <string name="settings_btn_cancel">Отмена</string>
+</resources>
