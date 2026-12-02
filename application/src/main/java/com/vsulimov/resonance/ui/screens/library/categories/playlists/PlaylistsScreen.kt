@@ -68,6 +68,7 @@ import com.vsulimov.resonance.ui.components.RemoveDownloadDialog
 import com.vsulimov.resonance.ui.components.ScrollToTopFab
 import com.vsulimov.resonance.ui.components.SortBottomSheet
 import com.vsulimov.resonance.ui.components.TurnOffOfflineDialog
+import com.vsulimov.resonance.ui.components.rememberKeyboardDismissLauncher
 import com.vsulimov.resonance.ui.theme.Dimens
 import kotlinx.coroutines.launch
 
@@ -137,9 +138,12 @@ fun PlaylistsScreen(
     var playlistNameToRemoveDownload by rememberSaveable { mutableStateOf("") }
     var previousOfflineMode by rememberSaveable { mutableStateOf(uiState.isOfflineMode) }
 
+    val keyboardDismissLauncher = rememberKeyboardDismissLauncher()
+
     LaunchedEffect(uiState.isOfflineMode) {
         if (uiState.isOfflineMode != previousOfflineMode) {
             previousOfflineMode = uiState.isOfflineMode
+            keyboardDismissLauncher.cancelPending()
             selectedPlaylistIdForOptions = null
             if (uiState.isOfflineMode) {
                 playlistIdToDelete = null
@@ -151,8 +155,12 @@ fun PlaylistsScreen(
     }
 
     val onOfflineClick = remember { { showTurnOffOfflineDialog = true } }
-    val onPlaylistOptionsClick: (Playlist) -> Unit = remember {
-        { playlist -> selectedPlaylistIdForOptions = playlist.id }
+    val onPlaylistOptionsClick: (Playlist) -> Unit = remember(keyboardDismissLauncher) {
+        { playlist ->
+            keyboardDismissLauncher.runAfterKeyboardHidden {
+                selectedPlaylistIdForOptions = playlist.id
+            }
+        }
     }
 
     PlaylistsContent(

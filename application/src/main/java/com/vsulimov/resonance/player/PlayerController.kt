@@ -29,6 +29,18 @@ interface PlayerController {
     fun playQueue(songs: List<Child>, startIndex: Int = 0)
 
     /**
+     * Starts an Instant Mix queue seeded by [seedSong] followed by [similarSongs].
+     *
+     * If [seedSong] is already actively playing or buffering to play, playback continues
+     * seamlessly from its current position while the rest of the queue is replaced with
+     * [similarSongs]. Otherwise, playback starts from the beginning of [seedSong].
+     *
+     * @param seedSong Seed [Child] song for the Instant Mix.
+     * @param similarSongs Similar [Child] tracks to queue after [seedSong].
+     */
+    fun playInstantMix(seedSong: Child, similarSongs: List<Child>)
+
+    /**
      * Appends a single [song] to the end of the current playback queue.
      *
      * @param song The [Child] song metadata to append.

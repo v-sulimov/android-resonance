@@ -17,9 +17,11 @@ import com.vsulimov.resonance.data.settings.AudioCacheSize
  * @property isDynamicColorEnabled Whether Material You dynamic colors are currently enabled.
  * @property accentColor The chosen accent color scheme (used if dynamic color is disabled).
  * @property isAccentColorBottomSheetOpen Whether the accent color selection sheet is visible.
+ * @property isScrobblingEnabled Whether Subsonic scrobbling is currently enabled.
  * @property audioCacheSize The chosen LRU audio cache size limit.
  * @property isAudioCacheBottomSheetOpen Whether the audio cache size selection sheet is visible.
  * @property isOfflineMode Whether the app is currently in strict offline mode.
+ * @property isAdmin Whether the currently authenticated user has Subsonic administrator privileges.
  * @property hasDownloadedSongs Whether there is at least one fully downloaded offline song.
  * @property isBuildingQueue Whether a download queue is actively being constructed.
  * @property hasActiveDownloads Whether there are active download tasks or queue building in progress.
@@ -45,10 +47,13 @@ data class SettingsUiState(
     val accentColor: AppAccentColor = AppAccentColor.VIOLET,
     val isAccentColorBottomSheetOpen: Boolean = false,
 
+    val isScrobblingEnabled: Boolean = true,
+
     val audioCacheSize: AudioCacheSize = AudioCacheSize.MEDIUM,
     val isAudioCacheBottomSheetOpen: Boolean = false,
 
     val isOfflineMode: Boolean = false,
+    val isAdmin: Boolean = false,
     val hasDownloadedSongs: Boolean = false,
     val isBuildingQueue: Boolean = false,
     val hasActiveDownloads: Boolean = false,

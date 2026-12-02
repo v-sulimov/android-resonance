@@ -63,6 +63,7 @@ import com.vsulimov.resonance.ui.components.MediaListItem
 import com.vsulimov.resonance.ui.components.RemoveDownloadDialog
 import com.vsulimov.resonance.ui.components.ScrollToTopFab
 import com.vsulimov.resonance.ui.components.TurnOffOfflineDialog
+import com.vsulimov.resonance.ui.components.rememberKeyboardDismissLauncher
 import com.vsulimov.resonance.ui.theme.Dimens
 import kotlinx.coroutines.launch
 
@@ -129,9 +130,12 @@ fun AlbumsScreen(
     var albumNameToRemoveDownload by rememberSaveable { mutableStateOf("") }
     var previousOfflineMode by rememberSaveable { mutableStateOf(uiState.isOfflineMode) }
 
+    val keyboardDismissLauncher = rememberKeyboardDismissLauncher()
+
     LaunchedEffect(uiState.isOfflineMode) {
         if (uiState.isOfflineMode != previousOfflineMode) {
             previousOfflineMode = uiState.isOfflineMode
+            keyboardDismissLauncher.cancelPending()
             selectedAlbumIdForOptions = null
             if (!uiState.isOfflineMode) {
                 showTurnOffOfflineDialog = false
@@ -139,8 +143,12 @@ fun AlbumsScreen(
         }
     }
 
-    val onAlbumLongClick: (Album) -> Unit = remember {
-        { album -> selectedAlbumIdForOptions = album.id }
+    val onAlbumLongClick: (Album) -> Unit = remember(keyboardDismissLauncher) {
+        { album ->
+            keyboardDismissLauncher.runAfterKeyboardHidden {
+                selectedAlbumIdForOptions = album.id
+            }
+        }
     }
     val onOfflineClick = remember { { showTurnOffOfflineDialog = true } }
 

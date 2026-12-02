@@ -1421,16 +1421,16 @@ class FavoritesViewModel(
                 }
 
                 val result = withContext(Dispatchers.IO) {
+                    if (settingsRepository.isOfflineModeEnabledSync()) return@withContext null
                     client.getSimilarSongs(song.id, count = Constants.INSTANT_MIX_TRACK_COUNT)
-                }
+                } ?: return@launch
                 if (settingsRepository.isOfflineModeEnabledSync()) return@launch
                 if (getSubsonicClient() !== client) return@launch
 
                 when (result) {
                     is SubsonicResult.Success -> {
                         val similarSongs = result.data.songs.filter { it.id != song.id }
-                        val queue = listOf(song) + similarSongs
-                        playerController.playQueue(queue, 0)
+                        playerController.playInstantMix(song, similarSongs)
                     }
 
                     is SubsonicResult.Failure -> {

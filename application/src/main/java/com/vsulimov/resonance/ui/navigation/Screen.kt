@@ -15,6 +15,7 @@ private const val ROUTE_ARTIST_PREFIX = "artist"
 private const val ROUTE_PLAYLIST_PREFIX = "playlist"
 private const val ROUTE_LIBRARY_PREFIX = "library"
 private const val ROUTE_DOWNLOADS_PREFIX = "downloads"
+private const val ROUTE_SETTINGS_PREFIX = "settings"
 private const val ARG_NAME_ALBUM_ID = "albumId"
 private const val ARG_NAME_ARTIST_ID = "artistId"
 private const val ARG_NAME_PLAYLIST_ID = "playlistId"
@@ -64,7 +65,10 @@ sealed class Screen(val route: String) {
     data object ManageDownloads : Screen("$ROUTE_DOWNLOADS_PREFIX/manage")
 
     /** Application settings destination. */
-    data object Settings : Screen("settings")
+    data object Settings : Screen(ROUTE_SETTINGS_PREFIX)
+
+    /** Administrator server library scan destination. */
+    data object ServerScan : Screen("$ROUTE_SETTINGS_PREFIX/server_scan")
 
     /** Album details destination requiring an encoded album ID argument. */
     data object AlbumDetails : Screen("$ROUTE_ALBUM_PREFIX/{$ARG_NAME_ALBUM_ID}") {

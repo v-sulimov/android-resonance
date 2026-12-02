@@ -81,7 +81,7 @@ private const val FALLBACK_CHILD_TYPE = "music"
  *
  * @param context Application context for creating session token.
  * @param offlineStorageManager Manager for checking local downloaded audio files.
- * @param settingsRepository Repository for checking offline mode toggle.
+ * @param settingsRepository Repository for checking offline mode and scrobbling preferences.
  * @param offlineRepository Repository for observing downloaded song IDs.
  * @param getSubsonicClient Provider function returning an authenticated [SubsonicClient].
  */
@@ -144,6 +144,7 @@ class DefaultPlayerController(
             ensureControllerConnected()
         }
         observeOfflineMode()
+        observeScrobblingSetting()
     }
 
     override fun playQueue(songs: List<Child>, startIndex: Int) {
@@ -167,6 +168,75 @@ class DefaultPlayerController(
                 controller.prepare()
                 controller.play()
             }
+        }
+    }
+
+    override fun playInstantMix(seedSong: Child, similarSongs: List<Child>) {
+        if (seedSong.id.isBlank()) return
+
+        runOnMainThread {
+            val targetGeneration = ++queueGeneration
+            activePlayQueueJob?.cancel()
+            activePlayQueueJob = scope.launch {
+                val resolvedMix = buildInstantMixQueueAsync(seedSong, similarSongs)
+                if ((targetGeneration != queueGeneration) || resolvedMix.allMediaItems.isEmpty()) return@launch
+
+                val controller = awaitController() ?: return@launch
+                if (targetGeneration != queueGeneration) return@launch
+
+                val currentIndex = controller.currentMediaItemIndex
+                if (isTrackActivelyPlaying(controller, currentIndex, seedSong.id)) {
+                    replaceQueueAroundActiveTrack(
+                        controller = controller,
+                        currentIndex = currentIndex,
+                        seedSong = seedSong,
+                        similarSongs = resolvedMix.similarSongs,
+                        similarMediaItems = resolvedMix.similarMediaItems
+                    )
+                } else {
+                    resolvedMix.allSongs.forEach { song -> childCache[song.id] = song }
+                    controller.setMediaItems(resolvedMix.allMediaItems, 0, 0L)
+                    controller.prepare()
+                    controller.play()
+                }
+            }
+        }
+    }
+
+    /**
+     * Returns true when [songId] is the active timeline item at [currentIndex] and playback is
+     * currently playing or buffering to play.
+     */
+    private fun isTrackActivelyPlaying(controller: MediaController, currentIndex: Int, songId: String): Boolean {
+        val isMatchingCurrentItem = (currentIndex in 0 until controller.mediaItemCount) &&
+            (controller.getMediaItemAt(currentIndex).mediaId == songId)
+        val isPlayingOrBufferingToPlay = controller.isPlaying ||
+            (controller.playWhenReady && (controller.playbackState == Player.STATE_BUFFERING))
+        return isMatchingCurrentItem && isPlayingOrBufferingToPlay
+    }
+
+    /**
+     * Replaces all queue entries before and after [currentIndex] with [similarMediaItems] without
+     * interrupting or restarting the actively playing [seedSong].
+     */
+    private fun replaceQueueAroundActiveTrack(
+        controller: MediaController,
+        currentIndex: Int,
+        seedSong: Child,
+        similarSongs: List<Child>,
+        similarMediaItems: List<MediaItem>
+    ) {
+        childCache[seedSong.id] = seedSong
+        val itemCount = controller.mediaItemCount
+        if (currentIndex + 1 < itemCount) {
+            controller.removeMediaItems(currentIndex + 1, itemCount)
+        }
+        if (currentIndex > 0) {
+            controller.removeMediaItems(0, currentIndex)
+        }
+        similarSongs.forEach { song -> childCache[song.id] = song }
+        if (similarMediaItems.isNotEmpty()) {
+            controller.addMediaItems(similarMediaItems)
         }
     }
 
@@ -422,6 +492,33 @@ class DefaultPlayerController(
     }
 
     /**
+     * Observes Subsonic scrobbling preference changes to immediately reset transient tracking
+     * when disabled or start fresh tracking for the active playing track when re-enabled.
+     */
+    private fun observeScrobblingSetting() {
+        scope.launch {
+            val isScrobblingFlow = settingsRepository?.isScrobblingEnabledState ?: return@launch
+            isScrobblingFlow.collect { isEnabled ->
+                if (!isEnabled) {
+                    resetScrobbleState()
+                } else {
+                    val controller = mediaController?.takeIf { it.isConnected } ?: return@collect
+                    if (controller.isPlaying) {
+                        val currentSong = resolveCurrentSong(controller)
+                        val position = controller.currentPosition.coerceAtLeast(0L)
+                        handleScrobbleOnTrackUpdate(
+                            song = currentSong,
+                            isPlaying = true,
+                            positionMs = position,
+                            isPositionDiscontinuity = false
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    /**
      * Called when strict Offline Mode is enabled or when downloaded song IDs change.
      * Filters and rewrites the active queue so only local `file://` tracks remain, preserving
      * position and pause state without interrupting playback when the active track is already local.
@@ -665,44 +762,88 @@ class DefaultPlayerController(
      */
     private suspend fun buildMediaItemsAsync(songs: List<Child>): List<ResolvedMediaItem> =
         withContext(Dispatchers.IO) {
-            val isOffline = settingsRepository?.isOfflineModeEnabledSync() == true
-            val client = if (isOffline) null else getSubsonicClient()
-            val resolved = ArrayList<ResolvedMediaItem>(songs.size)
+            resolveMediaItems(songs)
+        }
 
-            songs.forEachIndexed { index, song ->
-                ensureActive()
-                val offlineFile = offlineStorageManager?.getAudioFile(song.id, song.suffix)
-                val isLocalFile = offlineFile != null && offlineFile.isFile && offlineFile.length() > 0L
-
-                val mediaUri = if (isLocalFile) {
-                    Uri.fromFile(offlineFile)
-                } else if (isOffline) {
-                    null
-                } else {
-                    val streamUrl = try {
-                        client?.streamUrl(id = song.id) ?: ""
-                    } catch (_: IllegalStateException) {
-                        ""
+    /**
+     * Filters [similarSongs], resolves playable Media3 [MediaItem] entries, and pre-slices both
+     * full and similar-only lists on [Dispatchers.IO] so the main thread performs zero list work.
+     */
+    private suspend fun buildInstantMixQueueAsync(seedSong: Child, similarSongs: List<Child>): ResolvedInstantMixQueue =
+        withContext(Dispatchers.IO) {
+            val inputSongs = ArrayList<Child>(similarSongs.size + 1).apply {
+                add(seedSong)
+                for (song in similarSongs) {
+                    if (song.id != seedSong.id) {
+                        add(song)
                     }
-                    if (streamUrl.isNotBlank()) streamUrl.toUri() else null
-                }
-
-                if (mediaUri != null) {
-                    resolved.add(
-                        ResolvedMediaItem(
-                            originalIndex = index,
-                            song = song,
-                            mediaItem = buildMediaItem(
-                                song = song,
-                                mediaUri = mediaUri,
-                                isLocalFile = isLocalFile
-                            )
-                        )
-                    )
                 }
             }
-            resolved
+            val resolvedItems = resolveMediaItems(inputSongs)
+            val allSongs = ArrayList<Child>(resolvedItems.size)
+            val allMediaItems = ArrayList<MediaItem>(resolvedItems.size)
+            val resolvedSimilarSongs = ArrayList<Child>(resolvedItems.size)
+            val resolvedSimilarMediaItems = ArrayList<MediaItem>(resolvedItems.size)
+
+            for (item in resolvedItems) {
+                allSongs.add(item.song)
+                allMediaItems.add(item.mediaItem)
+                if (item.originalIndex > 0) {
+                    resolvedSimilarSongs.add(item.song)
+                    resolvedSimilarMediaItems.add(item.mediaItem)
+                }
+            }
+
+            ResolvedInstantMixQueue(
+                allSongs = allSongs,
+                allMediaItems = allMediaItems,
+                similarSongs = resolvedSimilarSongs,
+                similarMediaItems = resolvedSimilarMediaItems
+            )
         }
+
+    /**
+     * Resolves playable [MediaItem] instances for [songs] within the caller's IO coroutine scope.
+     */
+    private fun CoroutineScope.resolveMediaItems(songs: List<Child>): List<ResolvedMediaItem> {
+        val isOffline = settingsRepository?.isOfflineModeEnabledSync() == true
+        val client = if (isOffline) null else getSubsonicClient()
+        val resolved = ArrayList<ResolvedMediaItem>(songs.size)
+
+        songs.forEachIndexed { index, song ->
+            ensureActive()
+            val offlineFile = offlineStorageManager?.getAudioFile(song.id, song.suffix)
+            val isLocalFile = offlineFile != null && offlineFile.isFile && offlineFile.length() > 0L
+
+            val mediaUri = if (isLocalFile) {
+                Uri.fromFile(offlineFile)
+            } else if (isOffline) {
+                null
+            } else {
+                val streamUrl = try {
+                    client?.streamUrl(id = song.id) ?: ""
+                } catch (_: IllegalStateException) {
+                    ""
+                }
+                if (streamUrl.isNotBlank()) streamUrl.toUri() else null
+            }
+
+            if (mediaUri != null) {
+                resolved.add(
+                    ResolvedMediaItem(
+                        originalIndex = index,
+                        song = song,
+                        mediaItem = buildMediaItem(
+                            song = song,
+                            mediaUri = mediaUri,
+                            isLocalFile = isLocalFile
+                        )
+                    )
+                )
+            }
+        }
+        return resolved
+    }
 
     /**
      * Builds a Media3 [MediaItem] with anonymized cache keys for remote HTTP streams.
@@ -890,10 +1031,12 @@ class DefaultPlayerController(
                     val rawDuration = controller.duration
                     val duration = if (rawDuration == C.TIME_UNSET) 0L else rawDuration.coerceAtLeast(0L)
 
-                    flushAccumulatedPlayTime(isPlaying = true)
+                    if (isScrobblingEnabled()) {
+                        flushAccumulatedPlayTime(isPlaying = true)
 
-                    val currentSong = resolveCurrentSong(controller)
-                    checkAndSendScrobbleSubmission(song = currentSong, durationMs = duration)
+                        val currentSong = resolveCurrentSong(controller)
+                        checkAndSendScrobbleSubmission(song = currentSong, durationMs = duration)
+                    }
 
                     _currentPositionMs.value = position
                     _playbackState.update { state ->
@@ -935,6 +1078,11 @@ class DefaultPlayerController(
     }
 
     /**
+     * Returns whether Subsonic scrobbling is currently enabled based on the in-memory preference state.
+     */
+    private fun isScrobblingEnabled(): Boolean = settingsRepository?.isScrobblingEnabledState?.value != false
+
+    /**
      * Handles track updates and triggers Now Playing scrobble notification if applicable.
      */
     private fun handleScrobbleOnTrackUpdate(
@@ -943,7 +1091,7 @@ class DefaultPlayerController(
         positionMs: Long,
         isPositionDiscontinuity: Boolean
     ) {
-        if (song == null) {
+        if ((song == null) || !isScrobblingEnabled()) {
             resetScrobbleState()
             return
         }
@@ -977,7 +1125,7 @@ class DefaultPlayerController(
      * Checks if accumulated real playback duration meets scrobbling submission criteria.
      */
     private fun checkAndSendScrobbleSubmission(song: Child?, durationMs: Long) {
-        if ((song == null) || isCurrentTrackScrobbled) return
+        if ((song == null) || isCurrentTrackScrobbled || !isScrobblingEnabled()) return
 
         val targetScrobbleDurationMs = if (durationMs > 0) {
             (durationMs / 2).coerceAtMost(
@@ -999,6 +1147,7 @@ class DefaultPlayerController(
     private fun sendNowPlayingScrobble(songId: String) {
         scope.launch(Dispatchers.IO) {
             if (settingsRepository?.isOfflineModeEnabledSync() == true) return@launch
+            if (settingsRepository?.isScrobblingEnabledSync() == false) return@launch
             val client = getSubsonicClient() ?: return@launch
             try {
                 client.scrobble(
@@ -1019,6 +1168,7 @@ class DefaultPlayerController(
         val timestamp = System.currentTimeMillis()
         scope.launch(Dispatchers.IO) {
             if (settingsRepository?.isOfflineModeEnabledSync() == true) return@launch
+            if (settingsRepository?.isScrobblingEnabledSync() == false) return@launch
             val client = getSubsonicClient() ?: return@launch
             try {
                 client.scrobble(
@@ -1048,4 +1198,14 @@ class DefaultPlayerController(
      * Pairs a playable [MediaItem] with its original index in the input list and [Child] metadata.
      */
     private data class ResolvedMediaItem(val originalIndex: Int, val song: Child, val mediaItem: MediaItem)
+
+    /**
+     * Pre-built full and similar-only Instant Mix lists prepared off the main thread.
+     */
+    private data class ResolvedInstantMixQueue(
+        val allSongs: List<Child>,
+        val allMediaItems: List<MediaItem>,
+        val similarSongs: List<Child>,
+        val similarMediaItems: List<MediaItem>
+    )
 }

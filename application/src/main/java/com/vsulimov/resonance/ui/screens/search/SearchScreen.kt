@@ -84,6 +84,7 @@ import com.vsulimov.resonance.ui.components.ScrollToTopFab
 import com.vsulimov.resonance.ui.components.SongMediaListItem
 import com.vsulimov.resonance.ui.components.SongOptionsBottomSheet
 import com.vsulimov.resonance.ui.components.TurnOffOfflineDialog
+import com.vsulimov.resonance.ui.components.rememberKeyboardDismissLauncher
 import com.vsulimov.resonance.ui.theme.Dimens
 import kotlinx.coroutines.launch
 
@@ -170,9 +171,12 @@ fun SearchScreen(
     var pendingRemoveDownloadName by rememberSaveable { mutableStateOf("") }
     var previousOfflineMode by rememberSaveable { mutableStateOf(uiState.isOfflineMode) }
 
+    val keyboardDismissLauncher = rememberKeyboardDismissLauncher()
+
     LaunchedEffect(uiState.isOfflineMode) {
         if (uiState.isOfflineMode != previousOfflineMode) {
             previousOfflineMode = uiState.isOfflineMode
+            keyboardDismissLauncher.cancelPending()
             selectedSongIdForOptions = null
             if (uiState.isOfflineMode) {
                 selectedSongIdForAddToPlaylist = null
@@ -194,8 +198,12 @@ fun SearchScreen(
     }
 
     val onOfflineClick = remember { { showTurnOffOfflineDialog = true } }
-    val onSongOptionsClick: (Child) -> Unit = remember {
-        { song -> selectedSongIdForOptions = song.id }
+    val onSongOptionsClick: (Child) -> Unit = remember(keyboardDismissLauncher) {
+        { song ->
+            keyboardDismissLauncher.runAfterKeyboardHidden {
+                selectedSongIdForOptions = song.id
+            }
+        }
     }
 
     SearchContent(

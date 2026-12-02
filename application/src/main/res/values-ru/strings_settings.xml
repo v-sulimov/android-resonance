@@ -29,6 +29,40 @@
     <string name="settings_accent_brown">Коричневый</string>
     <string name="settings_accent_neutral">Нейтральный</string>
 
+    <!-- Server Section & Library Scan Screen -->
+    <string name="settings_section_server">Сервер</string>
+    <string name="settings_scrobbling_title">Включить скробблинг</string>
+    <string name="settings_scrobbling_desc">Отправлять историю прослушиваний и текущий трек на сервер Subsonic</string>
+    <string name="settings_server_scan_title">Сканирование медиатеки</string>
+    <string name="settings_server_scan_desc">Пересканировать музыкальные папки на сервере Subsonic</string>
+    <string name="server_scan_screen_title">Сканирование медиатеки</string>
+    <string name="cd_server_scan_refresh">Обновить статус сканирования</string>
+    <string name="server_scan_status_scanning_title">Сканирование медиатеки…</string>
+    <string name="server_scan_status_scanning_desc">Сервер Subsonic сканирует музыкальные папки в поиске новых и обновлённых треков.</string>
+    <string name="server_scan_status_idle_title">Медиатека готова</string>
+    <string name="server_scan_status_idle_desc">Запустите сканирование, чтобы найти добавленные, изменённые или удалённые аудиофайлы на сервере Subsonic.</string>
+    <string name="server_scan_status_complete_title">Сканирование завершено</string>
+    <string name="server_scan_status_complete_desc">Сервер Subsonic завершил сканирование вашей медиатеки.</string>
+    <string name="server_scan_btn_start">Запустить сканирование</string>
+    <string name="server_scan_btn_starting">Запуск…</string>
+    <string name="server_scan_btn_scanning">Сканирование…</string>
+    <string name="server_scan_offline_title">Автономный режим активен</string>
+    <string name="server_scan_offline_desc">Отключите автономный режим, чтобы проверить статус или запустить сканирование медиатеки на сервере.</string>
+    <string name="server_scan_started_message">Сканирование медиатеки запущено</string>
+    <string name="server_scan_completed_message">Сканирование медиатеки завершено</string>
+    <plurals name="server_scan_files_scanned">
+        <item quantity="one">Обработан %1$d медиафайл</item>
+        <item quantity="few">Обработано %1$d медиафайла</item>
+        <item quantity="many">Обработано %1$d медиафайлов</item>
+        <item quantity="other">Обработано %1$d медиафайла</item>
+    </plurals>
+    <plurals name="server_scan_files_indexed">
+        <item quantity="one">В медиатеке %1$d медиафайл</item>
+        <item quantity="few">В медиатеке %1$d медиафайла</item>
+        <item quantity="many">В медиатеке %1$d медиафайлов</item>
+        <item quantity="other">В медиатеке %1$d медиафайла</item>
+    </plurals>
+
     <!-- Storage & Cache Section -->
     <string name="settings_section_storage">Память и кэш</string>
     <string name="settings_cache_title">Кэш обложек</string>

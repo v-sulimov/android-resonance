@@ -90,6 +90,7 @@ import com.vsulimov.resonance.ui.screens.library.categories.favorites.FavoritesS
 import com.vsulimov.resonance.ui.screens.library.categories.playlists.PlaylistsScreen
 import com.vsulimov.resonance.ui.screens.nowplaying.NowPlayingScreen
 import com.vsulimov.resonance.ui.screens.search.SearchScreen
+import com.vsulimov.resonance.ui.screens.serverscan.ServerScanScreen
 import com.vsulimov.resonance.ui.screens.settings.SettingsScreen
 import com.vsulimov.resonance.ui.theme.Motion
 import kotlin.time.Duration.Companion.milliseconds
@@ -591,7 +592,23 @@ fun MainShell(
                             },
                             onManageDownloadsClick = {
                                 navController.navigateIfResumed(backStackEntry, Screen.ManageDownloads.route)
+                            },
+                            onServerScanClick = {
+                                navController.navigateIfResumed(backStackEntry, Screen.ServerScan.route)
                             }
+                        )
+                    }
+
+                    composable(
+                        route = Screen.ServerScan.route,
+                        enterTransition = { slideInLeft() },
+                        exitTransition = { slideOutLeft() },
+                        popEnterTransition = { slideInRight() },
+                        popExitTransition = { slideOutRight() }
+                    ) { backStackEntry ->
+                        ServerScanScreen(
+                            innerPadding = innerPadding,
+                            onBackClick = { navController.popBackIfResumed(backStackEntry) }
                         )
                     }
 

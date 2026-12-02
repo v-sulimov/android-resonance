@@ -79,6 +79,7 @@ import com.vsulimov.resonance.ui.components.SongMediaListItem
 import com.vsulimov.resonance.ui.components.SongOptionsBottomSheet
 import com.vsulimov.resonance.ui.components.SortBottomSheet
 import com.vsulimov.resonance.ui.components.TurnOffOfflineDialog
+import com.vsulimov.resonance.ui.components.rememberKeyboardDismissLauncher
 import com.vsulimov.resonance.ui.theme.Dimens
 import kotlinx.coroutines.launch
 
@@ -186,9 +187,12 @@ fun FavoritesScreen(
     var pendingRemoveDownloadName by rememberSaveable { mutableStateOf("") }
     var previousOfflineMode by rememberSaveable { mutableStateOf(uiState.isOfflineMode) }
 
+    val keyboardDismissLauncher = rememberKeyboardDismissLauncher()
+
     LaunchedEffect(uiState.isOfflineMode) {
         if (uiState.isOfflineMode != previousOfflineMode) {
             previousOfflineMode = uiState.isOfflineMode
+            keyboardDismissLauncher.cancelPending()
             selectedSongIdForOptions = null
             selectedAlbumIdForOptions = null
             selectedArtistIdForOptions = null
@@ -211,14 +215,26 @@ fun FavoritesScreen(
     }
 
     val onOfflineClick = remember { { showTurnOffOfflineDialog = true } }
-    val onSongOptionsClick: (Child) -> Unit = remember {
-        { song -> selectedSongIdForOptions = song.id }
+    val onSongOptionsClick: (Child) -> Unit = remember(keyboardDismissLauncher) {
+        { song ->
+            keyboardDismissLauncher.runAfterKeyboardHidden {
+                selectedSongIdForOptions = song.id
+            }
+        }
     }
-    val onAlbumOptionsClick: (Album) -> Unit = remember {
-        { album -> selectedAlbumIdForOptions = album.id }
+    val onAlbumOptionsClick: (Album) -> Unit = remember(keyboardDismissLauncher) {
+        { album ->
+            keyboardDismissLauncher.runAfterKeyboardHidden {
+                selectedAlbumIdForOptions = album.id
+            }
+        }
     }
-    val onArtistOptionsClick: (Artist) -> Unit = remember {
-        { artist -> selectedArtistIdForOptions = artist.id }
+    val onArtistOptionsClick: (Artist) -> Unit = remember(keyboardDismissLauncher) {
+        { artist ->
+            keyboardDismissLauncher.runAfterKeyboardHidden {
+                selectedArtistIdForOptions = artist.id
+            }
+        }
     }
 
     FavoritesContent(

@@ -29,6 +29,36 @@
     <string name="settings_accent_brown">Brown</string>
     <string name="settings_accent_neutral">Neutral</string>
 
+    <!-- Server Section & Library Scan Screen -->
+    <string name="settings_section_server">Server</string>
+    <string name="settings_scrobbling_title">Enable Scrobbling</string>
+    <string name="settings_scrobbling_desc">Send listening history and now playing status to your Subsonic server</string>
+    <string name="settings_server_scan_title">Library Scan</string>
+    <string name="settings_server_scan_desc">Rescan music folders on your Subsonic server</string>
+    <string name="server_scan_screen_title">Library Scan</string>
+    <string name="cd_server_scan_refresh">Refresh scan status</string>
+    <string name="server_scan_status_scanning_title">Scanning Library…</string>
+    <string name="server_scan_status_scanning_desc">Your Subsonic server is scanning your music folders for new and updated tracks.</string>
+    <string name="server_scan_status_idle_title">Library Ready</string>
+    <string name="server_scan_status_idle_desc">Start a scan to detect newly added, modified, or removed audio files on your Subsonic server.</string>
+    <string name="server_scan_status_complete_title">Scan Complete</string>
+    <string name="server_scan_status_complete_desc">Your Subsonic server has finished scanning your music library.</string>
+    <string name="server_scan_btn_start">Start Scan</string>
+    <string name="server_scan_btn_starting">Starting…</string>
+    <string name="server_scan_btn_scanning">Scanning…</string>
+    <string name="server_scan_offline_title">Offline Mode Active</string>
+    <string name="server_scan_offline_desc">Turn off Offline Mode to check server scan status or start a library scan.</string>
+    <string name="server_scan_started_message">Library scan started</string>
+    <string name="server_scan_completed_message">Library scan completed</string>
+    <plurals name="server_scan_files_scanned">
+        <item quantity="one">%1$d media file scanned</item>
+        <item quantity="other">%1$d media files scanned</item>
+    </plurals>
+    <plurals name="server_scan_files_indexed">
+        <item quantity="one">%1$d media file indexed</item>
+        <item quantity="other">%1$d media files indexed</item>
+    </plurals>
+
     <!-- Storage & Cache Section -->
     <string name="settings_section_storage">Storage &amp; Cache</string>
     <string name="settings_cache_title">Cover Art Cache</string>

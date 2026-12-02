@@ -41,9 +41,11 @@ import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -147,6 +149,7 @@ private const val SHEET_OPTION_MAX_LINES = 2
  * @param modifier The modifier to be applied to the layout.
  * @param onDownloadsClick Callback triggered to navigate to the Downloads overview screen.
  * @param onManageDownloadsClick Callback triggered to navigate to the Manage Downloads sub-screen.
+ * @param onServerScanClick Callback triggered to navigate to the Server Library Scan screen.
  * @param viewModel ViewModel holding and managing screen state.
  */
 @Composable
@@ -157,6 +160,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     onDownloadsClick: () -> Unit = {},
     onManageDownloadsClick: () -> Unit = {},
+    onServerScanClick: () -> Unit = {},
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -176,12 +180,14 @@ fun SettingsScreen(
         onToggleThemeBottomSheet = viewModel::openThemeBottomSheet,
         onDynamicColorToggle = viewModel::onDynamicColorToggled,
         onToggleAccentColorBottomSheet = viewModel::openAccentColorBottomSheet,
+        onScrobblingToggle = viewModel::onScrobblingToggled,
         onToggleAudioCacheBottomSheet = viewModel::openAudioCacheBottomSheet,
         onClearCacheClick = viewModel::onClearCacheClick,
         onClearAudioCacheClick = viewModel::onClearAudioCacheClick,
         onDownloadLibraryClick = viewModel::openDownloadLibraryDialog,
         onDownloadsClick = onDownloadsClick,
         onManageDownloadsClick = onManageDownloadsClick,
+        onServerScanClick = onServerScanClick,
         onTurnOffOfflineMode = viewModel::turnOffOfflineMode,
         onSignOutClick = viewModel::onSignOutClick,
         modifier = modifier
@@ -243,12 +249,14 @@ fun SettingsScreen(
  * @param onToggleThemeBottomSheet Callback triggered to open theme selection sheet.
  * @param onDynamicColorToggle Callback triggered when Material You toggle is switched.
  * @param onToggleAccentColorBottomSheet Callback triggered to open accent color sheet.
+ * @param onScrobblingToggle Callback triggered when the Subsonic scrobbling switch is toggled.
  * @param onToggleAudioCacheBottomSheet Callback triggered to open audio cache selection sheet.
  * @param onClearCacheClick Callback triggered on clearing cover art cache.
  * @param onClearAudioCacheClick Callback triggered on clearing audio cache.
  * @param onDownloadLibraryClick Callback triggered on tapping download entire library.
  * @param onDownloadsClick Callback triggered on tapping downloads overview.
  * @param onManageDownloadsClick Callback triggered on tapping manage downloads.
+ * @param onServerScanClick Callback triggered on tapping server library scan.
  * @param onTurnOffOfflineMode Callback triggered when the user disables offline mode from the top bar.
  * @param onSignOutClick Callback triggered on tapping sign out button.
  * @param modifier The modifier to be applied to the layout.
@@ -261,12 +269,14 @@ fun SettingsContent(
     onToggleThemeBottomSheet: () -> Unit,
     onDynamicColorToggle: (Boolean) -> Unit,
     onToggleAccentColorBottomSheet: () -> Unit,
+    onScrobblingToggle: (Boolean) -> Unit,
     onToggleAudioCacheBottomSheet: () -> Unit,
     onClearCacheClick: () -> Unit,
     onClearAudioCacheClick: () -> Unit,
     onDownloadLibraryClick: () -> Unit,
     onDownloadsClick: () -> Unit,
     onManageDownloadsClick: () -> Unit,
+    onServerScanClick: () -> Unit,
     onTurnOffOfflineMode: () -> Unit,
     onSignOutClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -536,6 +546,77 @@ fun SettingsContent(
                     Text(
                         text = stringResource(R.string.settings_accent_color_title),
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_CONTENT_ALPHA),
+                        maxLines = TITLE_MAX_LINES,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = Dimens.paddingSmall))
+
+            SectionHeader(title = stringResource(R.string.settings_section_server))
+
+            ListItem(
+                modifier = Modifier.toggleable(
+                    value = uiState.isScrobblingEnabled,
+                    enabled = isInteractive,
+                    role = Role.Switch,
+                    onValueChange = onScrobblingToggle
+                ),
+                supportingContent = {
+                    Text(
+                        text = stringResource(R.string.settings_scrobbling_desc),
+                        maxLines = SUPPORTING_TEXT_MAX_LINES,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
+                leadingContent = {
+                    Icon(
+                        imageVector = Icons.Default.History,
+                        contentDescription = null
+                    )
+                },
+                trailingContent = {
+                    Switch(
+                        checked = uiState.isScrobblingEnabled,
+                        onCheckedChange = null,
+                        enabled = isInteractive
+                    )
+                }
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_scrobbling_title),
+                    maxLines = TITLE_MAX_LINES,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            if (uiState.isAdmin && !uiState.isOfflineMode) {
+                ListItem(
+                    onClick = onServerScanClick,
+                    enabled = isInteractive,
+                    supportingContent = {
+                        Text(
+                            text = stringResource(R.string.settings_server_scan_desc),
+                            maxLines = SUPPORTING_TEXT_MAX_LINES,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    leadingContent = {
+                        Icon(
+                            imageVector = Icons.Default.Sync,
+                            contentDescription = null
+                        )
+                    },
+                    trailingContent = {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null
+                        )
+                    }
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_server_scan_title),
                         maxLines = TITLE_MAX_LINES,
                         overflow = TextOverflow.Ellipsis
                     )

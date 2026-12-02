@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.vsulimov.libsubsonic.data.result.SubsonicResult
 import com.vsulimov.resonance.BuildConfig
 import com.vsulimov.resonance.R
 import com.vsulimov.resonance.core.di.AppContainer
@@ -43,7 +44,7 @@ import kotlinx.coroutines.withContext
  *
  * @property appContainer Manual DI container instance for managing global session state.
  * @property credentialsRepository Repository for managing saved credentials.
- * @property settingsRepository Repository for managing theme, accent, audio cache, and offline preferences.
+ * @property settingsRepository Repository for managing theme, accent, scrobbling, audio cache, and offline preferences.
  * @property imageLoader Image loader instance for computing and clearing image disk cache.
  * @property downloadRepository Repository for managing active offline download tasks and queue state.
  */
@@ -68,7 +69,9 @@ class SettingsViewModel(
     private var clearImageCacheJob: Job? = null
     private var clearAudioCacheJob: Job? = null
     private var downloadLibraryJob: Job? = null
+    private var checkAdminRoleJob: Job? = null
     private var signOutJob: Job? = null
+    private var hasCheckedAdminRole: Boolean = false
 
     init {
         loadSettings()
@@ -121,6 +124,12 @@ class SettingsViewModel(
         if (enabled && state.isAccentColorBottomSheetOpen) {
             _uiState.update { it.copy(isAccentColorBottomSheetOpen = false) }
         }
+    }
+
+    /** Toggles Subsonic scrobbling preference. */
+    fun onScrobblingToggled(enabled: Boolean) {
+        if (_uiState.value.isSigningOut) return
+        settingsRepository.setScrobblingEnabled(enabled)
     }
 
     /** Opens the audio cache size selection bottom sheet. */
@@ -253,8 +262,12 @@ class SettingsViewModel(
     /** Resets all user settings and credentials, and executes callback to return to onboarding. */
     fun onConfirmSignOut(onLoggedOut: () -> Unit) {
         if (_uiState.value.isSigningOut || signOutJob?.isActive == true) return
+        checkAdminRoleJob?.cancel()
+        checkAdminRoleJob = null
+        hasCheckedAdminRole = false
         _uiState.update {
             it.copy(
+                isAdmin = false,
                 isThemeBottomSheetOpen = false,
                 isAccentColorBottomSheetOpen = false,
                 isAudioCacheBottomSheetOpen = false,
@@ -314,18 +327,67 @@ class SettingsViewModel(
                 Log.w(TAG, "Failed to compute audio cache size (${e::class.java.simpleName})")
                 0L
             }
+            val loadedUsername = creds?.username ?: ""
             _uiState.update {
                 it.copy(
-                    username = creds?.username ?: "",
+                    username = loadedUsername,
                     serverUrl = creds?.serverUrl ?: "",
                     cacheSizeBytes = cacheSizeBytes,
                     audioCacheSizeBytes = audioCacheSizeBytes
                 )
             }
+            withContext(Dispatchers.Main.immediate) {
+                checkAdminRoleIfNeeded(loadedUsername)
+            }
         }
     }
 
-    /** Subscribes to reactive appearance, audio cache, download pause, and offline preference flows. */
+    /**
+     * Checks whether the currently authenticated user has administrator privileges on the server
+     * when online, keeping [SettingsUiState.isAdmin] false when offline or if verification fails.
+     * Must be invoked on the main thread so job and state-flag access stays single-thread confined.
+     */
+    private fun checkAdminRoleIfNeeded(username: String) {
+        if (username.isBlank() ||
+            hasCheckedAdminRole ||
+            _uiState.value.isSigningOut ||
+            settingsRepository.isOfflineModeEnabledSync() ||
+            checkAdminRoleJob?.isActive == true
+        ) {
+            return
+        }
+
+        checkAdminRoleJob = viewModelScope.launch {
+            if (settingsRepository.isOfflineModeEnabledSync() || _uiState.value.isSigningOut) {
+                return@launch
+            }
+            val client = appContainer.getAuthenticatedSubsonicClient() ?: return@launch
+            val isAdmin = try {
+                withContext(Dispatchers.IO) {
+                    when (val result = client.getUser(username)) {
+                        is SubsonicResult.Success -> result.data.user.adminRole
+
+                        is SubsonicResult.Failure -> {
+                            Log.w(TAG, "Failed to verify admin role (code=${result.error.code})")
+                            false
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.w(TAG, "Failed to verify admin role (${e::class.java.simpleName})")
+                false
+            }
+
+            if (settingsRepository.isOfflineModeEnabledSync() || _uiState.value.isSigningOut) {
+                return@launch
+            }
+            hasCheckedAdminRole = true
+            _uiState.update { it.copy(isAdmin = isAdmin) }
+        }
+    }
+
+    /** Subscribes to reactive appearance, scrobbling, audio cache, download pause, and offline preference flows. */
     private fun observeSettingsPreferences() {
         viewModelScope.launch {
             val appearanceFlow = combine(
@@ -341,34 +403,50 @@ class SettingsViewModel(
                     audioCacheSize = audioCacheSize
                 )
             }
-            val connectivityFlow = combine(
+            val runtimeFlow = combine(
+                settingsRepository.isScrobblingEnabledState,
                 settingsRepository.isOfflineModeEnabledState,
                 settingsRepository.isDownloadQueuePausedState
-            ) { isOffline, isQueuePaused ->
-                Pair(isOffline, isQueuePaused)
-            }
-            combine(appearanceFlow, connectivityFlow) { appearance, (isOffline, isQueuePaused) ->
-                SettingsPreferencesSnapshot(
-                    themeMode = appearance.themeMode,
-                    isDynamicColorEnabled = appearance.isDynamicColorEnabled,
-                    accentColor = appearance.accentColor,
-                    audioCacheSize = appearance.audioCacheSize,
+            ) { isScrobblingEnabled, isOffline, isQueuePaused ->
+                RuntimePreferencesSnapshot(
+                    isScrobblingEnabled = isScrobblingEnabled,
                     isOfflineMode = isOffline,
                     isDownloadQueuePaused = isQueuePaused
                 )
             }
+            combine(appearanceFlow, runtimeFlow) { appearance, runtime ->
+                SettingsPreferencesSnapshot(
+                    themeMode = appearance.themeMode,
+                    isDynamicColorEnabled = appearance.isDynamicColorEnabled,
+                    accentColor = appearance.accentColor,
+                    isScrobblingEnabled = runtime.isScrobblingEnabled,
+                    audioCacheSize = appearance.audioCacheSize,
+                    isOfflineMode = runtime.isOfflineMode,
+                    isDownloadQueuePaused = runtime.isDownloadQueuePaused
+                )
+            }
                 .distinctUntilChanged()
                 .collect { prefs ->
+                    if (prefs.isOfflineMode) {
+                        checkAdminRoleJob?.cancel()
+                        checkAdminRoleJob = null
+                        hasCheckedAdminRole = false
+                    }
                     _uiState.update {
                         it.copy(
                             themeMode = prefs.themeMode,
                             isDynamicColorEnabled = prefs.isDynamicColorEnabled,
                             accentColor = prefs.accentColor,
+                            isScrobblingEnabled = prefs.isScrobblingEnabled,
                             audioCacheSize = prefs.audioCacheSize,
                             isOfflineMode = prefs.isOfflineMode,
+                            isAdmin = !prefs.isOfflineMode && it.isAdmin,
                             isDownloadQueuePaused = prefs.isDownloadQueuePaused,
                             isDownloadLibraryDialogOpen = !prefs.isOfflineMode && it.isDownloadLibraryDialogOpen
                         )
+                    }
+                    if (!prefs.isOfflineMode) {
+                        checkAdminRoleIfNeeded(_uiState.value.username)
                     }
                 }
         }
@@ -420,11 +498,19 @@ class SettingsViewModel(
         val audioCacheSize: AudioCacheSize
     )
 
+    /** Immutable snapshot of runtime behavioral and connectivity preferences from [SettingsRepository]. */
+    private data class RuntimePreferencesSnapshot(
+        val isScrobblingEnabled: Boolean,
+        val isOfflineMode: Boolean,
+        val isDownloadQueuePaused: Boolean
+    )
+
     /** Consolidated immutable snapshot of reactive user preferences from [SettingsRepository]. */
     private data class SettingsPreferencesSnapshot(
         val themeMode: AppThemeMode,
         val isDynamicColorEnabled: Boolean,
         val accentColor: AppAccentColor,
+        val isScrobblingEnabled: Boolean,
         val audioCacheSize: AudioCacheSize,
         val isOfflineMode: Boolean,
         val isDownloadQueuePaused: Boolean

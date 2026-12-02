@@ -23,8 +23,8 @@ android {
         applicationId = "com.vsulimov.resonance"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0-beta1"
+        versionCode = 2
+        versionName = "1.0.0-beta2"
     }
 
     buildTypes {

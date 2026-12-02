@@ -27,6 +27,7 @@ class SettingsRepository(context: Context) {
         private const val KEY_DOWNLOAD_QUEUE_PAUSED = "download_queue_paused"
         private const val KEY_LIBRARY_ENQUEUE_IN_PROGRESS = "library_enqueue_in_progress"
         private const val KEY_AUDIO_CACHE_SIZE = "audio_cache_size"
+        private const val KEY_SCROBBLING_ENABLED = "scrobbling_enabled"
 
         private val DEFAULT_THEME_MODE = AppThemeMode.SYSTEM
         private const val DEFAULT_DYNAMIC_COLOR = true
@@ -35,6 +36,7 @@ class SettingsRepository(context: Context) {
         private const val DEFAULT_DOWNLOAD_QUEUE_PAUSED = false
         private const val DEFAULT_LIBRARY_ENQUEUE_IN_PROGRESS = false
         private val DEFAULT_AUDIO_CACHE_SIZE = AudioCacheSize.MEDIUM
+        private const val DEFAULT_SCROBBLING_ENABLED = true
     }
 
     private val appContext: Context = context.applicationContext
@@ -77,6 +79,11 @@ class SettingsRepository(context: Context) {
 
     /** State flow reflecting the current ExoPlayer LRU audio cache size limit. */
     val audioCacheSizeState: StateFlow<AudioCacheSize> = _audioCacheSizeState.asStateFlow()
+
+    private val _isScrobblingEnabledState = MutableStateFlow(DEFAULT_SCROBBLING_ENABLED)
+
+    /** State flow reflecting whether Subsonic scrobbling is enabled. */
+    val isScrobblingEnabledState: StateFlow<Boolean> = _isScrobblingEnabledState.asStateFlow()
 
     /**
      * Returns whether user preferences have already been loaded from persistent storage into memory.
@@ -166,6 +173,18 @@ class SettingsRepository(context: Context) {
     }
 
     /**
+     * Updates whether Subsonic scrobbling is enabled.
+     *
+     * @param enabled True to enable scrobbling, false to suppress scrobble requests.
+     */
+    fun setScrobblingEnabled(enabled: Boolean) {
+        synchronized(lock) {
+            prefs.edit { putBoolean(KEY_SCROBBLING_ENABLED, enabled) }
+            _isScrobblingEnabledState.value = enabled
+        }
+    }
+
+    /**
      * Synchronously returns whether offline mode is enabled from the in-memory state flow,
      * loading preferences first if not yet initialized.
      *
@@ -174,6 +193,17 @@ class SettingsRepository(context: Context) {
     fun isOfflineModeEnabledSync(): Boolean {
         ensureLoadedSync()
         return _isOfflineModeEnabledState.value
+    }
+
+    /**
+     * Synchronously returns whether Subsonic scrobbling is enabled from the in-memory state flow,
+     * loading preferences first if not yet initialized.
+     *
+     * @return True if scrobbling is enabled.
+     */
+    fun isScrobblingEnabledSync(): Boolean {
+        ensureLoadedSync()
+        return _isScrobblingEnabledState.value
     }
 
     /**
@@ -221,6 +251,7 @@ class SettingsRepository(context: Context) {
             _isOfflineModeEnabledState.value = DEFAULT_OFFLINE_MODE
             _isDownloadQueuePausedState.value = DEFAULT_DOWNLOAD_QUEUE_PAUSED
             _audioCacheSizeState.value = DEFAULT_AUDIO_CACHE_SIZE
+            _isScrobblingEnabledState.value = DEFAULT_SCROBBLING_ENABLED
             isLoaded = true
         }
     }
@@ -240,6 +271,8 @@ class SettingsRepository(context: Context) {
                 prefs.getBoolean(KEY_DOWNLOAD_QUEUE_PAUSED, DEFAULT_DOWNLOAD_QUEUE_PAUSED)
             _audioCacheSizeState.value =
                 loadEnum(KEY_AUDIO_CACHE_SIZE, AudioCacheSize.entries, DEFAULT_AUDIO_CACHE_SIZE)
+            _isScrobblingEnabledState.value =
+                prefs.getBoolean(KEY_SCROBBLING_ENABLED, DEFAULT_SCROBBLING_ENABLED)
             isLoaded = true
         }
     }

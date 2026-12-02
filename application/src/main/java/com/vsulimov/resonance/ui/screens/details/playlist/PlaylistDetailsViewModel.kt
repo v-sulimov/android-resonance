@@ -547,8 +547,7 @@ class PlaylistDetailsViewModel(
                 when (result) {
                     is SubsonicResult.Success -> {
                         val similarSongs = result.data.songs.filter { it.id != song.id }
-                        val queue = listOf(song) + similarSongs
-                        playerController.playQueue(queue, 0)
+                        playerController.playInstantMix(song, similarSongs)
                     }
 
                     is SubsonicResult.Failure -> {
