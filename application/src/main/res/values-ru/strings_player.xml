@@ -23,4 +23,6 @@
     <string name="player_option_remove_favorite">Удалить из избранного</string>
     <string name="cd_add_to_favorites">Добавить в избранное</string>
     <string name="cd_remove_from_favorites">Удалить из избранного</string>
+    <string name="playback_notification_channel_name">Воспроизведение музыки</string>
+    <string name="playback_notification_channel_description">Канал уведомлений для управления воспроизведением и отображения текущего трека.</string>
 </resources>

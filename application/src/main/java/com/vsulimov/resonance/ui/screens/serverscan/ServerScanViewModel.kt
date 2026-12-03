@@ -61,6 +61,7 @@ class ServerScanViewModel(
     private var isInForeground: Boolean = false
     private var hasStoppedOnce: Boolean = false
     private var hasLoadedOnce: Boolean = false
+    private var pendingPostStartVerification: Boolean = false
 
     init {
         observeOfflineMode()
@@ -78,8 +79,12 @@ class ServerScanViewModel(
         if (isForeground) {
             val shouldPollImmediately = hasStoppedOnce
             hasStoppedOnce = false
-            if (!_uiState.value.isOfflineMode && _uiState.value.isScanning) {
-                startPolling(immediateFirstPoll = shouldPollImmediately)
+            if (!_uiState.value.isOfflineMode) {
+                if (_uiState.value.isScanning) {
+                    startPolling(immediateFirstPoll = shouldPollImmediately)
+                } else if (pendingPostStartVerification) {
+                    schedulePostStartVerification(immediate = shouldPollImmediately)
+                }
             }
         } else {
             hasStoppedOnce = true
@@ -115,6 +120,7 @@ class ServerScanViewModel(
         if (!canStartScan(_uiState.value)) return
 
         cancelStatusJobs()
+        pendingPostStartVerification = false
         _uiState.update {
             it.copy(
                 isStartingScan = true,
@@ -222,6 +228,7 @@ class ServerScanViewModel(
         fetchJob?.cancel()
         postStartVerifyJob?.cancel()
         postStartVerifyJob = null
+        pendingPostStartVerification = false
         _uiState.update {
             it.copy(
                 isLoading = showFullScreenLoading,
@@ -288,7 +295,7 @@ class ServerScanViewModel(
                 isLoading = false,
                 isRefreshing = false,
                 isScanning = status.scanning,
-                scannedCount = normalizedCount,
+                scannedCount = normalizedCount ?: it.scannedCount,
                 hasCompletedScanInSession = didJustComplete || (it.hasCompletedScanInSession && !status.scanning),
                 error = null
             )
@@ -313,39 +320,63 @@ class ServerScanViewModel(
         val normalizedCount = status.count?.coerceAtLeast(0L)
         hasLoadedOnce = true
 
-        _uiState.update {
-            it.copy(
-                isLoading = false,
-                isRefreshing = false,
-                isStartingScan = false,
-                isScanning = status.scanning,
-                scannedCount = normalizedCount,
-                hasCompletedScanInSession = !status.scanning,
-                error = null
-            )
-        }
-
-        _uiEvents.trySend(UiText.StringResource(R.string.server_scan_started_message))
-
         if (status.scanning) {
+            pendingPostStartVerification = false
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    isRefreshing = false,
+                    isStartingScan = false,
+                    isScanning = true,
+                    scannedCount = normalizedCount ?: it.scannedCount,
+                    hasCompletedScanInSession = false,
+                    error = null
+                )
+            }
+            _uiEvents.trySend(UiText.StringResource(R.string.server_scan_started_message))
             if (isInForeground) {
                 startPolling(immediateFirstPoll = false)
             }
-        } else if (isInForeground) {
-            schedulePostStartVerification()
+        } else {
+            pendingPostStartVerification = true
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    isRefreshing = false,
+                    isStartingScan = true,
+                    isScanning = false,
+                    scannedCount = normalizedCount ?: it.scannedCount,
+                    hasCompletedScanInSession = false,
+                    error = null
+                )
+            }
+            _uiEvents.trySend(UiText.StringResource(R.string.server_scan_started_message))
+            if (isInForeground) {
+                schedulePostStartVerification()
+            }
         }
     }
 
     /**
-     * Performs a single delayed `getScanStatus()` check when a server returns `scanning = false`
+     * Performs a single `getScanStatus()` verification check when a server returns `scanning = false`
      * immediately after `startScan()` while launching its background scanner asynchronously.
+     *
+     * @param immediate True to check immediately (e.g. upon returning to the foreground), false to wait [POST_START_VERIFY_DELAY].
      */
-    private fun schedulePostStartVerification() {
+    private fun schedulePostStartVerification(immediate: Boolean = false) {
         postStartVerifyJob?.cancel()
         postStartVerifyJob = viewModelScope.launch {
-            delay(POST_START_VERIFY_DELAY)
+            if (!immediate) {
+                delay(POST_START_VERIFY_DELAY)
+            }
             if (!isInForeground || settingsRepository.isOfflineModeEnabledSync()) return@launch
-            val client = getSubsonicClient() ?: return@launch
+            val client = getSubsonicClient()
+            if (client == null) {
+                pendingPostStartVerification = false
+                _uiState.update { it.copy(isStartingScan = false) }
+                _uiEvents.trySend(UiText.StringResource(R.string.status_error_auth_failed))
+                return@launch
+            }
             val result = try {
                 withContext(Dispatchers.IO) {
                     client.getScanStatus()
@@ -353,21 +384,38 @@ class ServerScanViewModel(
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 Log.w(TAG, "Post-start scan verification failed (${e::class.java.simpleName})")
+                pendingPostStartVerification = false
+                if (!settingsRepository.isOfflineModeEnabledSync()) {
+                    _uiState.update { it.copy(isStartingScan = false) }
+                    _uiEvents.trySend(ErrorMapper.formatError(e))
+                }
                 return@launch
             }
             if (!isInForeground || settingsRepository.isOfflineModeEnabledSync()) return@launch
-            if (result is SubsonicResult.Success) {
-                val verifiedStatus = result.data.scanStatus
-                val normalizedCount = verifiedStatus.count?.coerceAtLeast(0L)
-                _uiState.update {
-                    it.copy(
-                        isScanning = verifiedStatus.scanning,
-                        scannedCount = normalizedCount ?: it.scannedCount,
-                        hasCompletedScanInSession = !verifiedStatus.scanning
-                    )
+            pendingPostStartVerification = false
+            when (result) {
+                is SubsonicResult.Success -> {
+                    val verifiedStatus = result.data.scanStatus
+                    val normalizedCount = verifiedStatus.count?.coerceAtLeast(0L)
+                    _uiState.update {
+                        it.copy(
+                            isStartingScan = false,
+                            isScanning = verifiedStatus.scanning,
+                            scannedCount = normalizedCount ?: it.scannedCount,
+                            hasCompletedScanInSession = !verifiedStatus.scanning
+                        )
+                    }
+                    if (verifiedStatus.scanning) {
+                        startPolling(immediateFirstPoll = false)
+                    } else {
+                        _uiEvents.trySend(UiText.StringResource(R.string.server_scan_completed_message))
+                    }
                 }
-                if (verifiedStatus.scanning) {
-                    startPolling(immediateFirstPoll = false)
+
+                is SubsonicResult.Failure -> {
+                    Log.w(TAG, "Post-start scan verification error (code=${result.error.code})")
+                    _uiState.update { it.copy(isStartingScan = false) }
+                    _uiEvents.trySend(ErrorMapper.formatError(result.error))
                 }
             }
         }
@@ -397,12 +445,7 @@ class ServerScanViewModel(
 
                 val client = getSubsonicClient()
                 if (client == null) {
-                    _uiState.update {
-                        it.copy(
-                            isScanning = false,
-                            error = UiText.StringResource(R.string.status_error_auth_failed)
-                        )
-                    }
+                    abortPollingWithError(UiText.StringResource(R.string.status_error_auth_failed))
                     break
                 }
 
@@ -417,12 +460,7 @@ class ServerScanViewModel(
                     if (consecutiveFailures >= MAX_CONSECUTIVE_POLL_FAILURES &&
                         !settingsRepository.isOfflineModeEnabledSync()
                     ) {
-                        _uiState.update {
-                            it.copy(
-                                isScanning = false,
-                                error = ErrorMapper.formatError(e)
-                            )
-                        }
+                        abortPollingWithError(ErrorMapper.formatError(e))
                         break
                     }
                     continue
@@ -439,7 +477,7 @@ class ServerScanViewModel(
                             _uiState.update {
                                 it.copy(
                                     isScanning = true,
-                                    scannedCount = normalizedCount,
+                                    scannedCount = normalizedCount ?: it.scannedCount,
                                     error = null
                                 )
                             }
@@ -447,7 +485,7 @@ class ServerScanViewModel(
                             _uiState.update {
                                 it.copy(
                                     isScanning = false,
-                                    scannedCount = normalizedCount,
+                                    scannedCount = normalizedCount ?: it.scannedCount,
                                     hasCompletedScanInSession = true,
                                     error = null
                                 )
@@ -461,17 +499,25 @@ class ServerScanViewModel(
                         Log.w(TAG, "Scan status poll returned error (code=${pollResult.error.code})")
                         consecutiveFailures++
                         if (pollResult.error.isAuthError() || consecutiveFailures >= MAX_CONSECUTIVE_POLL_FAILURES) {
-                            _uiState.update {
-                                it.copy(
-                                    isScanning = false,
-                                    error = ErrorMapper.formatError(pollResult.error)
-                                )
-                            }
+                            abortPollingWithError(ErrorMapper.formatError(pollResult.error))
                             break
                         }
                     }
                 }
             }
+        }
+    }
+
+    /** Cancels any concurrent manual fetch and surfaces a terminal polling error state. */
+    private fun abortPollingWithError(errorText: UiText) {
+        fetchJob?.cancel()
+        fetchJob = null
+        _uiState.update {
+            it.copy(
+                isRefreshing = false,
+                isScanning = false,
+                error = errorText
+            )
         }
     }
 
@@ -509,6 +555,7 @@ class ServerScanViewModel(
 
     /** Cancels all in-flight network jobs when switching to offline mode. */
     private fun cancelAllNetworkJobs() {
+        pendingPostStartVerification = false
         cancelStatusJobs()
         startScanJob?.cancel()
         startScanJob = null

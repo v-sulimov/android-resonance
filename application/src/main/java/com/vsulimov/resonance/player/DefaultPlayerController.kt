@@ -69,9 +69,6 @@ private const val MAX_SCROBBLE_DURATION_THRESHOLD_MS = 240_000L
 /** Minimum elapsed play time threshold in milliseconds required to submit a short-track scrobble. */
 private const val MIN_SCROBBLE_DURATION_THRESHOLD_MS = 1_000L
 
-/** Metadata [Bundle] key carrying the Subsonic cover art identifier across Media3 IPC. */
-private const val EXTRA_COVER_ART_ID = "extra_cover_art_id"
-
 /** Fallback Subsonic child type used when reconstructing metadata from a [MediaItem]. */
 private const val FALLBACK_CHILD_TYPE = "music"
 
@@ -178,14 +175,19 @@ class DefaultPlayerController(
             val targetGeneration = ++queueGeneration
             activePlayQueueJob?.cancel()
             activePlayQueueJob = scope.launch {
-                val resolvedMix = buildInstantMixQueueAsync(seedSong, similarSongs)
+                var resolvedMix = buildInstantMixQueueAsync(seedSong, similarSongs)
                 if ((targetGeneration != queueGeneration) || resolvedMix.allMediaItems.isEmpty()) return@launch
 
                 val controller = awaitController() ?: return@launch
                 if (targetGeneration != queueGeneration) return@launch
 
+                if (!resolvedMix.builtWhileOffline && settingsRepository?.isOfflineModeEnabledSync() == true) {
+                    resolvedMix = buildInstantMixQueueAsync(seedSong, similarSongs)
+                    if ((targetGeneration != queueGeneration) || resolvedMix.allMediaItems.isEmpty()) return@launch
+                }
+
                 val currentIndex = controller.currentMediaItemIndex
-                if (isTrackActivelyPlaying(controller, currentIndex, seedSong.id)) {
+                if (resolvedMix.hasResolvedSeed && isTrackActivelyPlaying(controller, currentIndex, seedSong.id)) {
                     replaceQueueAroundActiveTrack(
                         controller = controller,
                         currentIndex = currentIndex,
@@ -771,6 +773,7 @@ class DefaultPlayerController(
      */
     private suspend fun buildInstantMixQueueAsync(seedSong: Child, similarSongs: List<Child>): ResolvedInstantMixQueue =
         withContext(Dispatchers.IO) {
+            val builtWhileOffline = settingsRepository?.isOfflineModeEnabledSync() == true
             val inputSongs = ArrayList<Child>(similarSongs.size + 1).apply {
                 add(seedSong)
                 for (song in similarSongs) {
@@ -784,11 +787,14 @@ class DefaultPlayerController(
             val allMediaItems = ArrayList<MediaItem>(resolvedItems.size)
             val resolvedSimilarSongs = ArrayList<Child>(resolvedItems.size)
             val resolvedSimilarMediaItems = ArrayList<MediaItem>(resolvedItems.size)
+            var hasResolvedSeed = false
 
             for (item in resolvedItems) {
                 allSongs.add(item.song)
                 allMediaItems.add(item.mediaItem)
-                if (item.originalIndex > 0) {
+                if (item.originalIndex == 0) {
+                    hasResolvedSeed = true
+                } else {
                     resolvedSimilarSongs.add(item.song)
                     resolvedSimilarMediaItems.add(item.mediaItem)
                 }
@@ -798,7 +804,9 @@ class DefaultPlayerController(
                 allSongs = allSongs,
                 allMediaItems = allMediaItems,
                 similarSongs = resolvedSimilarSongs,
-                similarMediaItems = resolvedSimilarMediaItems
+                similarMediaItems = resolvedSimilarMediaItems,
+                hasResolvedSeed = hasResolvedSeed,
+                builtWhileOffline = builtWhileOffline
             )
         }
 
@@ -854,9 +862,10 @@ class DefaultPlayerController(
             .setTitle(song.title)
             .setArtist(song.artist)
             .setAlbumTitle(song.album)
+            .setArtworkUri(MediaMetadataExtras.buildCoverArtUri(song.coverArt))
             .setExtras(
                 Bundle().apply {
-                    song.coverArt?.let { putString(EXTRA_COVER_ART_ID, it) }
+                    song.coverArt?.let { putString(MediaMetadataExtras.EXTRA_COVER_ART_ID, it) }
                 }
             )
             .build()
@@ -925,7 +934,7 @@ class DefaultPlayerController(
             track = null,
             year = null,
             genre = null,
-            coverArt = metadata.extras?.getString(EXTRA_COVER_ART_ID),
+            coverArt = metadata.extras?.getString(MediaMetadataExtras.EXTRA_COVER_ART_ID),
             size = null,
             contentType = null,
             suffix = null,
@@ -1206,6 +1215,8 @@ class DefaultPlayerController(
         val allSongs: List<Child>,
         val allMediaItems: List<MediaItem>,
         val similarSongs: List<Child>,
-        val similarMediaItems: List<MediaItem>
+        val similarMediaItems: List<MediaItem>,
+        val hasResolvedSeed: Boolean,
+        val builtWhileOffline: Boolean
     )
 }

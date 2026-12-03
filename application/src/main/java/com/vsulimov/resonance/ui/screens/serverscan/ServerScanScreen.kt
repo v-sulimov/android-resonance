@@ -39,6 +39,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -93,9 +94,6 @@ private val BUTTON_PROGRESS_STROKE_WIDTH = 2.dp
 
 /** Maximum lines for the scan status card title. */
 private const val STATUS_TITLE_MAX_LINES = 2
-
-/** Maximum lines for the scan status card description. */
-private const val STATUS_DESC_MAX_LINES = 4
 
 /** Maximum lines for the scanned/indexed media file counter badge. */
 private const val COUNT_BADGE_MAX_LINES = 2
@@ -275,7 +273,14 @@ fun ServerScanContent(
                 }
 
                 uiState.isLoading -> {
-                    LoadingState(modifier = Modifier.padding(stateContentPadding))
+                    LoadingState(
+                        modifier = Modifier.padding(
+                            top = contentPadding.calculateTopPadding(),
+                            bottom = innerPadding.calculateBottomPadding(),
+                            start = leftInset,
+                            end = rightInset
+                        )
+                    )
                 }
 
                 uiState.error != null -> {
@@ -416,7 +421,7 @@ private fun ServerScanStatusCard(
                 activeTextResId = statusDescResId,
                 reservedTextResIds = STATUS_DESC_RES_IDS,
                 style = MaterialTheme.typography.bodyMedium,
-                maxLines = STATUS_DESC_MAX_LINES,
+                maxLines = Int.MAX_VALUE,
                 modifier = Modifier.fillMaxWidth(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -449,6 +454,7 @@ private fun ServerScanStatusCard(
                 if (isStartingScan) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(Dimens.iconSmall),
+                        color = LocalContentColor.current,
                         strokeWidth = BUTTON_PROGRESS_STROKE_WIDTH
                     )
                 } else {
@@ -561,7 +567,7 @@ private fun ScanStatusHeroVisual(
                     Icon(
                         imageVector = Icons.Default.CheckCircle,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(SCAN_HERO_ICON_SIZE)
                     )
                 }

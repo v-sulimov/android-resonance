@@ -23,4 +23,6 @@
     <string name="player_option_remove_favorite">Remove from Favorites</string>
     <string name="cd_add_to_favorites">Add to favorites</string>
     <string name="cd_remove_from_favorites">Remove from favorites</string>
+    <string name="playback_notification_channel_name">Music Playback</string>
+    <string name="playback_notification_channel_description">Notification channel for music playback controls and current track info.</string>
 </resources>

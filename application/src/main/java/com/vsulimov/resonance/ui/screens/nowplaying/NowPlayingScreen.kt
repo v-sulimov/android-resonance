@@ -9,6 +9,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.OverscrollEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -35,6 +36,7 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -67,6 +69,7 @@ import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -96,6 +99,7 @@ import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -104,9 +108,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vsulimov.libsubsonic.data.response.browsing.Child
 import com.vsulimov.libsubsonic.data.response.playlists.Playlist
@@ -241,8 +249,11 @@ private const val ARTWORK_MIN_ALPHA = 0.5f
 /** Height fraction occupied by the artwork card inside its landscape container. */
 private const val ARTWORK_HEIGHT_FRACTION_LANDSCAPE = 0.9f
 
-/** Height fraction occupied by the artwork card inside its portrait container. */
+/** Height fraction occupied by the artwork card inside its portrait container on standard screens. */
 private const val ARTWORK_HEIGHT_FRACTION_PORTRAIT = 0.88f
+
+/** Height fraction occupied by the artwork card inside its portrait container on compact screens. */
+private const val ARTWORK_HEIGHT_FRACTION_PORTRAIT_COMPACT = 0.96f
 
 /** Square aspect ratio enforced on the hero artwork card. */
 private const val ARTWORK_ASPECT_RATIO = 1f
@@ -253,11 +264,32 @@ private const val LANDSCAPE_ARTWORK_WEIGHT = 1f
 /** Weight assigned to the controls pane in landscape mode. */
 private const val LANDSCAPE_CONTROLS_WEIGHT = 1.2f
 
-/** Minimum available height below the header to use the flexible weighted portrait layout. */
-private val PORTRAIT_SCROLL_THRESHOLD_HEIGHT = 500.dp
+/** Available portrait height below the header at or above which full standard spacing and control heights apply. */
+private val PORTRAIT_STANDARD_HEIGHT_THRESHOLD = 580.dp
 
-/** Fixed artwork height used when portrait mode falls back to vertical scrolling on short windows. */
-private val PORTRAIT_COMPACT_ARTWORK_HEIGHT = 180.dp
+/** Available portrait height below the header at or below which compact spacing and control heights reach their floor. */
+private val PORTRAIT_COMPACT_HEIGHT_THRESHOLD = 460.dp
+
+/** Compact height of the primary playback controls row on short portrait screens. */
+private val PORTRAIT_COMPACT_CONTROLS_ROW_HEIGHT = 64.dp
+
+/** Minimum square artwork side length below which portrait artwork is hidden to preserve control visibility. */
+private val PORTRAIT_MIN_ARTWORK_SIZE = 72.dp
+
+/** Maximum corner radius ratio relative to artwork side length so compact covers remain rounded squares. */
+private const val ARTWORK_MAX_CORNER_RATIO = 0.2f
+
+/** Fallback line height for the portrait track title when the theme typography line height is non-`sp`. */
+private val PORTRAIT_TITLE_LINE_HEIGHT_FALLBACK = 32.dp
+
+/** Fallback line height for the portrait artist text when the theme typography line height is non-`sp`. */
+private val PORTRAIT_ARTIST_LINE_HEIGHT_FALLBACK = 24.dp
+
+/** Fallback line height for the slider duration labels when the theme typography line height is non-`sp`. */
+private val PORTRAIT_DURATION_LINE_HEIGHT_FALLBACK = 16.dp
+
+/** Vertical safety margin added when deciding if portrait upper controls require scrolling. */
+private val PORTRAIT_UPPER_HEIGHT_SAFETY_MARGIN = 8.dp
 
 /** Number of milliseconds in one second. */
 private const val MS_PER_SECOND = 1_000L
@@ -615,129 +647,36 @@ fun NowPlayingScreen(
                             }
                         }
                     } else {
-                        BoxWithConstraints(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth()
-                        ) {
-                            if (maxHeight < PORTRAIT_SCROLL_THRESHOLD_HEIGHT) {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .verticalScroll(rememberScrollState()),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(PORTRAIT_COMPACT_ARTWORK_HEIGHT),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        ArtworkHorizontalPager(
-                                            queueProvider = { queueState.value },
-                                            queueIndexProvider = { queueIndexState.value },
-                                            currentSong = song,
-                                            onSkipToQueueIndex = onPlayQueueItem,
-                                            modifier = Modifier.fillMaxSize(),
-                                            artworkModifier = Modifier
-                                                .padding(Dimens.paddingSmall)
-                                                .fillMaxHeight()
-                                                .aspectRatio(
-                                                    ARTWORK_ASPECT_RATIO,
-                                                    matchHeightConstraintsFirst = true
-                                                )
-                                        )
-                                    }
-
-                                    PortraitControlsSection(
-                                        title = song.title,
-                                        artistName = artistName,
-                                        isArtistClickable = isArtistClickable,
-                                        isSongFavorite = isSongFavorite,
-                                        isOfflineMode = isOfflineMode,
-                                        durationMsProvider = { durationMsState.value },
-                                        currentPositionMsProvider = currentPositionMsProvider,
-                                        isEffectivelyPlayingProvider = { isEffectivelyPlayingState.value },
-                                        shuffleModeEnabledProvider = { shuffleModeEnabledState.value },
-                                        repeatModeProvider = { repeatModeState.value },
-                                        onArtistClick = {
-                                            if (artistId != null) {
-                                                onArtistClick?.invoke(artistId)
-                                                onDismiss()
-                                            }
-                                        },
-                                        onSeekTo = onSeekTo,
-                                        onPlayPauseClick = onPlayPauseClick,
-                                        onSkipPreviousClick = onSkipPreviousClick,
-                                        onSkipNextClick = onSkipNextClick,
-                                        onToggleShuffle = onToggleShuffle,
-                                        onToggleRepeat = onToggleRepeat,
-                                        onToggleFavorite = { onToggleFavorite(song) },
-                                        onAddToPlaylist = { openAddToPlaylist(song) }
-                                    )
+                        PortraitNowPlayingContent(
+                            song = song,
+                            artistName = artistName,
+                            isArtistClickable = isArtistClickable,
+                            isSongFavorite = isSongFavorite,
+                            isOfflineMode = isOfflineMode,
+                            queueProvider = { queueState.value },
+                            queueIndexProvider = { queueIndexState.value },
+                            durationMsProvider = { durationMsState.value },
+                            currentPositionMsProvider = currentPositionMsProvider,
+                            isEffectivelyPlayingProvider = { isEffectivelyPlayingState.value },
+                            shuffleModeEnabledProvider = { shuffleModeEnabledState.value },
+                            repeatModeProvider = { repeatModeState.value },
+                            onSkipToQueueIndex = onPlayQueueItem,
+                            onArtistClick = {
+                                if (artistId != null) {
+                                    onArtistClick?.invoke(artistId)
+                                    onDismiss()
                                 }
-                            } else {
-                                Column(
-                                    modifier = Modifier.fillMaxSize(),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .fillMaxWidth()
-                                            .padding(
-                                                top = Dimens.paddingExtraSmall,
-                                                bottom = Dimens.paddingMedium
-                                            ),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        ArtworkHorizontalPager(
-                                            queueProvider = { queueState.value },
-                                            queueIndexProvider = { queueIndexState.value },
-                                            currentSong = song,
-                                            onSkipToQueueIndex = onPlayQueueItem,
-                                            modifier = Modifier.fillMaxSize(),
-                                            artworkModifier = Modifier
-                                                .padding(Dimens.paddingSmall)
-                                                .fillMaxHeight(ARTWORK_HEIGHT_FRACTION_PORTRAIT)
-                                                .aspectRatio(
-                                                    ARTWORK_ASPECT_RATIO,
-                                                    matchHeightConstraintsFirst = true
-                                                )
-                                        )
-                                    }
-
-                                    PortraitControlsSection(
-                                        title = song.title,
-                                        artistName = artistName,
-                                        isArtistClickable = isArtistClickable,
-                                        isSongFavorite = isSongFavorite,
-                                        isOfflineMode = isOfflineMode,
-                                        durationMsProvider = { durationMsState.value },
-                                        currentPositionMsProvider = currentPositionMsProvider,
-                                        isEffectivelyPlayingProvider = { isEffectivelyPlayingState.value },
-                                        shuffleModeEnabledProvider = { shuffleModeEnabledState.value },
-                                        repeatModeProvider = { repeatModeState.value },
-                                        onArtistClick = {
-                                            if (artistId != null) {
-                                                onArtistClick?.invoke(artistId)
-                                                onDismiss()
-                                            }
-                                        },
-                                        onSeekTo = onSeekTo,
-                                        onPlayPauseClick = onPlayPauseClick,
-                                        onSkipPreviousClick = onSkipPreviousClick,
-                                        onSkipNextClick = onSkipNextClick,
-                                        onToggleShuffle = onToggleShuffle,
-                                        onToggleRepeat = onToggleRepeat,
-                                        onToggleFavorite = { onToggleFavorite(song) },
-                                        onAddToPlaylist = { openAddToPlaylist(song) }
-                                    )
-                                }
-                            }
-                        }
+                            },
+                            onSeekTo = onSeekTo,
+                            onPlayPauseClick = onPlayPauseClick,
+                            onSkipPreviousClick = onSkipPreviousClick,
+                            onSkipNextClick = onSkipNextClick,
+                            onToggleShuffle = onToggleShuffle,
+                            onToggleRepeat = onToggleRepeat,
+                            onToggleFavorite = { onToggleFavorite(song) },
+                            onAddToPlaylist = { openAddToPlaylist(song) },
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                 }
 
@@ -863,20 +802,49 @@ fun NowPlayingScreen(
 }
 
 /**
- * Groups the portrait metadata, progress slider, primary playback controls, and bottom toggle row.
+ * Adaptive portrait body layout for [NowPlayingScreen] that keeps [BottomToggleRow]
+ * (Shuffle, Favorite, Repeat) pinned and visible across all screen heights while smoothly
+ * scaling artwork and compacting controls on shorter windows.
+ *
+ * @param song Currently active track.
+ * @param artistName Sanitized artist name for display.
+ * @param isArtistClickable Whether tapping the artist name navigates to artist details.
+ * @param isSongFavorite Whether the active track is marked as a favorite.
+ * @param isOfflineMode True when strict Offline Mode is active.
+ * @param queueProvider Provider returning the current playback queue.
+ * @param queueIndexProvider Provider returning the active track index in the queue.
+ * @param durationMsProvider Provider returning the total duration of the track in milliseconds.
+ * @param currentPositionMsProvider Provider returning the current playback position in milliseconds.
+ * @param isEffectivelyPlayingProvider Provider returning whether playback is actively running or buffering to play.
+ * @param shuffleModeEnabledProvider Provider returning whether shuffle mode is enabled.
+ * @param repeatModeProvider Provider returning the active [RepeatMode].
+ * @param onSkipToQueueIndex Callback invoked when swiping to a different queue index.
+ * @param onArtistClick Callback invoked when the artist label is tapped.
+ * @param onSeekTo Callback invoked when the user commits a seek position in milliseconds.
+ * @param onPlayPauseClick Callback invoked when toggling play/pause.
+ * @param onSkipPreviousClick Callback invoked when skipping to the previous track.
+ * @param onSkipNextClick Callback invoked when skipping to the next track.
+ * @param onToggleShuffle Callback invoked when toggling shuffle mode.
+ * @param onToggleRepeat Callback invoked when cycling repeat mode.
+ * @param onToggleFavorite Callback invoked when toggling favorite status.
+ * @param onAddToPlaylist Callback invoked when long-pressing the favorite button to manage playlists.
+ * @param modifier The modifier to be applied to the layout.
  */
 @Composable
-private fun PortraitControlsSection(
-    title: String,
+private fun PortraitNowPlayingContent(
+    song: Child,
     artistName: String,
     isArtistClickable: Boolean,
     isSongFavorite: Boolean,
     isOfflineMode: Boolean,
+    queueProvider: () -> List<Child>,
+    queueIndexProvider: () -> Int,
     durationMsProvider: () -> Long,
     currentPositionMsProvider: () -> Long,
     isEffectivelyPlayingProvider: () -> Boolean,
     shuffleModeEnabledProvider: () -> Boolean,
     repeatModeProvider: () -> RepeatMode,
+    onSkipToQueueIndex: (Int) -> Unit,
     onArtistClick: () -> Unit,
     onSeekTo: (Long) -> Unit,
     onPlayPauseClick: () -> Unit,
@@ -888,10 +856,190 @@ private fun PortraitControlsSection(
     onAddToPlaylist: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val density = LocalDensity.current
+    val typography = MaterialTheme.typography
+    val titleLineHeight = typography.headlineSmall.lineHeight.toDpOrFallback(
+        density = density,
+        fallbackBaseDp = PORTRAIT_TITLE_LINE_HEIGHT_FALLBACK
+    )
+    val artistLineHeight = typography.titleMedium.lineHeight.toDpOrFallback(
+        density = density,
+        fallbackBaseDp = PORTRAIT_ARTIST_LINE_HEIGHT_FALLBACK
+    )
+    val durationLineHeight = typography.labelMedium.lineHeight.toDpOrFallback(
+        density = density,
+        fallbackBaseDp = PORTRAIT_DURATION_LINE_HEIGHT_FALLBACK
+    )
+
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val expansionFraction = computePortraitExpansionFraction(maxHeight)
+        val controlsSpacing = lerp(Dimens.paddingSmall, Dimens.paddingLarge, expansionFraction)
+        val controlsHeight = lerp(
+            PORTRAIT_COMPACT_CONTROLS_ROW_HEIGHT,
+            PRIMARY_CONTROLS_ROW_HEIGHT,
+            expansionFraction
+        )
+        val artworkBottomPadding = lerp(Dimens.paddingSmall, Dimens.paddingMedium, expansionFraction)
+        val artworkInnerPadding = lerp(Dimens.paddingExtraSmall, Dimens.paddingSmall, expansionFraction)
+        val artworkHeightFraction = computePortraitArtworkHeightFraction(expansionFraction)
+        val minUpperControlsHeight = estimateMinPortraitUpperControlsHeight(
+            titleLineHeight = titleLineHeight,
+            artistLineHeight = artistLineHeight,
+            durationLineHeight = durationLineHeight,
+            controlsSpacing = controlsSpacing,
+            controlsHeight = controlsHeight
+        )
+
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            BoxWithConstraints(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
+                if (maxHeight < minUpperControlsHeight) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        PortraitUpperControls(
+                            title = song.title,
+                            artistName = artistName,
+                            isArtistClickable = isArtistClickable,
+                            durationMsProvider = durationMsProvider,
+                            currentPositionMsProvider = currentPositionMsProvider,
+                            isEffectivelyPlayingProvider = isEffectivelyPlayingProvider,
+                            onArtistClick = onArtistClick,
+                            onSeekTo = onSeekTo,
+                            onPlayPauseClick = onPlayPauseClick,
+                            onSkipPreviousClick = onSkipPreviousClick,
+                            onSkipNextClick = onSkipNextClick,
+                            controlsSpacing = controlsSpacing,
+                            controlsHeight = controlsHeight
+                        )
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        BoxWithConstraints(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .padding(
+                                    top = Dimens.paddingExtraSmall,
+                                    bottom = artworkBottomPadding
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            val innerPaddingTotal = artworkInnerPadding + artworkInnerPadding
+                            val availableWidth = (maxWidth - innerPaddingTotal).coerceAtLeast(0.dp)
+                            val availableHeight = ((maxHeight * artworkHeightFraction) - innerPaddingTotal)
+                                .coerceAtLeast(0.dp)
+                            val artworkSize = minOf(availableWidth, availableHeight)
+
+                            if (artworkSize >= PORTRAIT_MIN_ARTWORK_SIZE) {
+                                val artworkCornerRadius = EXPRESSIVE_ARTWORK_CORNER_RADIUS
+                                    .coerceAtMost(artworkSize * ARTWORK_MAX_CORNER_RATIO)
+                                ArtworkHorizontalPager(
+                                    queueProvider = queueProvider,
+                                    queueIndexProvider = queueIndexProvider,
+                                    currentSong = song,
+                                    onSkipToQueueIndex = onSkipToQueueIndex,
+                                    modifier = Modifier.fillMaxSize(),
+                                    artworkModifier = Modifier
+                                        .padding(artworkInnerPadding)
+                                        .size(artworkSize),
+                                    artworkCornerRadius = artworkCornerRadius
+                                )
+                            }
+                        }
+
+                        PortraitUpperControls(
+                            title = song.title,
+                            artistName = artistName,
+                            isArtistClickable = isArtistClickable,
+                            durationMsProvider = durationMsProvider,
+                            currentPositionMsProvider = currentPositionMsProvider,
+                            isEffectivelyPlayingProvider = isEffectivelyPlayingProvider,
+                            onArtistClick = onArtistClick,
+                            onSeekTo = onSeekTo,
+                            onPlayPauseClick = onPlayPauseClick,
+                            onSkipPreviousClick = onSkipPreviousClick,
+                            onSkipNextClick = onSkipNextClick,
+                            controlsSpacing = controlsSpacing,
+                            controlsHeight = controlsHeight
+                        )
+                    }
+                }
+            }
+
+            BottomToggleRow(
+                shuffleModeEnabledProvider = shuffleModeEnabledProvider,
+                repeatModeProvider = repeatModeProvider,
+                isFavorite = isSongFavorite,
+                onToggleShuffle = onToggleShuffle,
+                onToggleRepeat = onToggleRepeat,
+                onToggleFavorite = onToggleFavorite,
+                onAddToPlaylist = onAddToPlaylist,
+                isOfflineMode = isOfflineMode,
+                modifier = Modifier
+                    .padding(
+                        top = controlsSpacing,
+                        start = Dimens.paddingSmall,
+                        end = Dimens.paddingSmall
+                    )
+                    .widthIn(max = TOGGLE_ROW_MAX_WIDTH)
+                    .fillMaxWidth()
+            )
+        }
+    }
+}
+
+/**
+ * Groups the portrait metadata, progress slider, and primary playback controls above [BottomToggleRow].
+ *
+ * @param title Active track title.
+ * @param artistName Sanitized artist name for display.
+ * @param isArtistClickable Whether tapping the artist label opens artist details.
+ * @param durationMsProvider Provider returning the total duration of the track in milliseconds.
+ * @param currentPositionMsProvider Provider returning the current playback position in milliseconds.
+ * @param isEffectivelyPlayingProvider Provider returning whether playback is actively running or buffering to play.
+ * @param onArtistClick Callback invoked when the artist label is tapped.
+ * @param onSeekTo Callback invoked when the user commits a seek position in milliseconds.
+ * @param onPlayPauseClick Callback invoked when toggling play/pause.
+ * @param onSkipPreviousClick Callback invoked when skipping to the previous track.
+ * @param onSkipNextClick Callback invoked when skipping to the next track.
+ * @param modifier The modifier to be applied to the layout.
+ * @param controlsSpacing Vertical spacing between metadata, slider, and primary playback controls.
+ * @param controlsHeight Height of the primary playback controls row.
+ */
+@Composable
+private fun PortraitUpperControls(
+    title: String,
+    artistName: String,
+    isArtistClickable: Boolean,
+    durationMsProvider: () -> Long,
+    currentPositionMsProvider: () -> Long,
+    isEffectivelyPlayingProvider: () -> Boolean,
+    onArtistClick: () -> Unit,
+    onSeekTo: (Long) -> Unit,
+    onPlayPauseClick: () -> Unit,
+    onSkipPreviousClick: () -> Unit,
+    onSkipNextClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    controlsSpacing: Dp = Dimens.paddingLarge,
+    controlsHeight: Dp = PRIMARY_CONTROLS_ROW_HEIGHT
+) {
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Dimens.paddingLarge)
+        verticalArrangement = Arrangement.spacedBy(controlsSpacing)
     ) {
         TrackTitleAndArtist(
             title = title,
@@ -911,24 +1059,67 @@ private fun PortraitControlsSection(
             isEffectivelyPlayingProvider = isEffectivelyPlayingProvider,
             onPlayPauseClick = onPlayPauseClick,
             onSkipPreviousClick = onSkipPreviousClick,
-            onSkipNextClick = onSkipNextClick
-        )
-
-        BottomToggleRow(
-            shuffleModeEnabledProvider = shuffleModeEnabledProvider,
-            repeatModeProvider = repeatModeProvider,
-            isFavorite = isSongFavorite,
-            onToggleShuffle = onToggleShuffle,
-            onToggleRepeat = onToggleRepeat,
-            onToggleFavorite = onToggleFavorite,
-            onAddToPlaylist = onAddToPlaylist,
-            isOfflineMode = isOfflineMode,
-            modifier = Modifier
-                .padding(horizontal = Dimens.paddingSmall)
-                .widthIn(max = TOGGLE_ROW_MAX_WIDTH)
-                .fillMaxWidth()
+            onSkipNextClick = onSkipNextClick,
+            controlsHeight = controlsHeight
         )
     }
+}
+
+/**
+ * Computes a normalized expansion factor in `0f..1f` for portrait spacing and control sizing,
+ * ensuring artwork height shrinks monotonically as available window height decreases.
+ */
+private fun computePortraitExpansionFraction(availableHeight: Dp): Float {
+    val span = PORTRAIT_STANDARD_HEIGHT_THRESHOLD - PORTRAIT_COMPACT_HEIGHT_THRESHOLD
+    if (span <= 0.dp) return 1f
+    return ((availableHeight - PORTRAIT_COMPACT_HEIGHT_THRESHOLD) / span).coerceIn(0f, 1f)
+}
+
+/**
+ * Computes the portrait artwork container height fraction for the given [expansionFraction].
+ */
+private fun computePortraitArtworkHeightFraction(expansionFraction: Float): Float =
+    ARTWORK_HEIGHT_FRACTION_PORTRAIT_COMPACT +
+        ((ARTWORK_HEIGHT_FRACTION_PORTRAIT - ARTWORK_HEIGHT_FRACTION_PORTRAIT_COMPACT) * expansionFraction)
+
+/**
+ * Estimates the minimum height required by [PortraitUpperControls] for the active typography metrics,
+ * spacing, and controls row height to determine when the upper portrait region must fall back to scrolling.
+ */
+private fun estimateMinPortraitUpperControlsHeight(
+    titleLineHeight: Dp,
+    artistLineHeight: Dp,
+    durationLineHeight: Dp,
+    controlsSpacing: Dp,
+    controlsHeight: Dp
+): Dp {
+    val artistVerticalPadding = Dimens.paddingExtraSmall + Dimens.paddingExtraSmall
+    val artistHeight = maxOf(MIN_TOUCH_TARGET_SIZE, artistLineHeight + artistVerticalPadding)
+    val spacingBetweenSections = controlsSpacing + controlsSpacing
+    return TITLE_ARTIST_SPACING +
+        titleLineHeight +
+        artistHeight +
+        spacingBetweenSections +
+        MIN_TOUCH_TARGET_SIZE +
+        durationLineHeight +
+        controlsHeight +
+        PORTRAIT_UPPER_HEIGHT_SAFETY_MARGIN
+}
+
+/**
+ * Converts an `sp` [TextUnit] to [Dp] using [density], falling back to [fallbackBaseDp] scaled
+ * by the active font scale when the unit is unspecified or non-`sp`.
+ */
+private fun TextUnit.toDpOrFallback(density: Density, fallbackBaseDp: Dp): Dp {
+    if (isSp) {
+        val converted = with(density) { toDp() }
+        if (converted.value.isFinite() && (converted >= 0.dp)) {
+            return converted
+        }
+    }
+    val rawFontScale = density.fontScale
+    val safeFontScale = if (rawFontScale.isFinite()) rawFontScale.coerceAtLeast(1f) else 1f
+    return fallbackBaseDp * safeFontScale
 }
 
 /**
@@ -998,6 +1189,7 @@ private fun HeaderRow(
  * @param onSkipToQueueIndex Callback triggered to skip to a specific queue index.
  * @param modifier The modifier for the pager layout.
  * @param artworkModifier The modifier for the artwork card.
+ * @param artworkCornerRadius Corner radius applied to the artwork card.
  */
 @Composable
 private fun ArtworkHorizontalPager(
@@ -1006,7 +1198,8 @@ private fun ArtworkHorizontalPager(
     currentSong: Child,
     onSkipToQueueIndex: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    artworkModifier: Modifier = Modifier
+    artworkModifier: Modifier = Modifier,
+    artworkCornerRadius: Dp = EXPRESSIVE_ARTWORK_CORNER_RADIUS
 ) {
     val rawQueue = queueProvider()
     val rawQueueIndex = queueIndexProvider()
@@ -1086,10 +1279,16 @@ private fun ArtworkHorizontalPager(
             }
     }
 
+    val baseOverscrollEffect = rememberOverscrollEffect()
+    val overscrollEffect = remember(baseOverscrollEffect) {
+        baseOverscrollEffect?.let(::BoundedFlingOverscrollEffect)
+    }
+
     HorizontalPager(
         state = pagerState,
         beyondViewportPageCount = PAGER_BEYOND_VIEWPORT_PAGE_COUNT,
         key = { page -> "${page}_${displayQueue.getOrNull(page)?.id}" },
+        overscrollEffect = overscrollEffect,
         modifier = modifier
     ) { page ->
         val pageSong = displayQueue.getOrNull(page) ?: currentSong
@@ -1109,9 +1308,54 @@ private fun ArtworkHorizontalPager(
                     scaleX = scale
                     scaleY = scale
                     this.alpha = alpha
-                }
+                },
+                cornerRadius = artworkCornerRadius
             )
         }
+    }
+}
+
+/**
+ * [OverscrollEffect] wrapper that clamps consumed fling velocity within the available fling velocity range.
+ *
+ * Works around a Compose Material 3 1.5.0 regression (`b/577461569`) where `ModalBottomSheet`'s
+ * `onPostFling` double-counts the child's horizontal fling velocity, inverting the leftover velocity
+ * into an unwanted reverse edge glow (API <= 30) or stretch twitch (API 31+) after swiping pages.
+ * Legitimate overscroll at queue boundaries remains unaffected.
+ */
+@Stable
+private class BoundedFlingOverscrollEffect(
+    private val delegate: OverscrollEffect
+) : OverscrollEffect by delegate {
+
+    override suspend fun applyToFling(
+        velocity: Velocity,
+        performFling: suspend (Velocity) -> Velocity
+    ) {
+        delegate.applyToFling(velocity) { available ->
+            val consumed = performFling(available)
+            Velocity(
+                x = clampConsumedVelocityComponent(consumed = consumed.x, available = available.x),
+                y = clampConsumedVelocityComponent(consumed = consumed.y, available = available.y)
+            )
+        }
+    }
+
+    override fun equals(other: Any?): Boolean =
+        this === other || (other is BoundedFlingOverscrollEffect && delegate == other.delegate)
+
+    override fun hashCode(): Int = delegate.hashCode()
+}
+
+/**
+ * Clamps a single [consumed] velocity axis component so it never exceeds [available] or reverses its sign.
+ */
+private fun clampConsumedVelocityComponent(consumed: Float, available: Float): Float {
+    if (!consumed.isFinite() || !available.isFinite()) return 0f
+    return if (available >= 0f) {
+        consumed.coerceIn(0f, available)
+    } else {
+        consumed.coerceIn(available, 0f)
     }
 }
 
@@ -1120,12 +1364,17 @@ private fun ArtworkHorizontalPager(
  *
  * @param coverArtId The ID of the cover art to load, or null for placeholder.
  * @param modifier The modifier to be applied to the layout.
+ * @param cornerRadius Corner radius applied to the card shape.
  */
 @Composable
-private fun ExpressiveArtworkCard(coverArtId: String?, modifier: Modifier = Modifier) {
+private fun ExpressiveArtworkCard(
+    coverArtId: String?,
+    modifier: Modifier = Modifier,
+    cornerRadius: Dp = EXPRESSIVE_ARTWORK_CORNER_RADIUS
+) {
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(EXPRESSIVE_ARTWORK_CORNER_RADIUS),
+        shape = RoundedCornerShape(cornerRadius),
         elevation = CardDefaults.cardElevation(defaultElevation = EXPRESSIVE_ELEVATION_ARTWORK)
     ) {
         CoverImage(

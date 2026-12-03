@@ -260,6 +260,16 @@ class SubsonicImageLoader(
     }
 
     /**
+     * Returns the current monotonic cache generation counter incremented whenever [clearCache] runs.
+     *
+     * Downstream bitmap caches (such as notification artwork caches) can compare this value to
+     * automatically invalidate derived entries after a user-initiated cache clear.
+     *
+     * @return Current cache generation number.
+     */
+    fun getCacheGeneration(): Long = cacheGeneration.get()
+
+    /**
      * Calculates the total size of disk-cached cover art files in bytes.
      *
      * @return Total size in bytes.

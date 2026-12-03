@@ -1,0 +1,108 @@
+Index: application/src/main/java/com/vsulimov/resonance/ui/screens/nowplaying/NowPlayingScreen.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/application/src/main/java/com/vsulimov/resonance/ui/screens/nowplaying/NowPlayingScreen.kt b/application/src/main/java/com/vsulimov/resonance/ui/screens/nowplaying/NowPlayingScreen.kt
+--- a/application/src/main/java/com/vsulimov/resonance/ui/screens/nowplaying/NowPlayingScreen.kt	(revision e1a06752b196f98c85f6135a27534088c0c25904)
++++ b/application/src/main/java/com/vsulimov/resonance/ui/screens/nowplaying/NowPlayingScreen.kt	(date 1796385447150)
+@@ -9,6 +9,7 @@
+ import androidx.compose.animation.core.infiniteRepeatable
+ import androidx.compose.animation.core.rememberInfiniteTransition
+ import androidx.compose.animation.core.tween
++import androidx.compose.foundation.OverscrollEffect
+ import androidx.compose.foundation.background
+ import androidx.compose.foundation.clickable
+ import androidx.compose.foundation.combinedClickable
+@@ -35,6 +36,7 @@
+ import androidx.compose.foundation.layout.widthIn
+ import androidx.compose.foundation.pager.HorizontalPager
+ import androidx.compose.foundation.pager.rememberPagerState
++import androidx.compose.foundation.rememberOverscrollEffect
+ import androidx.compose.foundation.rememberScrollState
+ import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.foundation.shape.RoundedCornerShape
+@@ -67,6 +69,7 @@
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.CompositionLocalProvider
+ import androidx.compose.runtime.LaunchedEffect
++import androidx.compose.runtime.Stable
+ import androidx.compose.runtime.State
+ import androidx.compose.runtime.derivedStateOf
+ import androidx.compose.runtime.getValue
+@@ -107,6 +110,7 @@
+ import androidx.compose.ui.text.style.TextOverflow
+ import androidx.compose.ui.unit.Dp
+ import androidx.compose.ui.unit.LayoutDirection
++import androidx.compose.ui.unit.Velocity
+ import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.unit.lerp
+ import androidx.lifecycle.compose.collectAsStateWithLifecycle
+@@ -1202,10 +1206,16 @@
+             }
+     }
+
++    val baseOverscrollEffect = rememberOverscrollEffect()
++    val overscrollEffect = remember(baseOverscrollEffect) {
++        baseOverscrollEffect?.let(::BoundedFlingOverscrollEffect)
++    }
++
+     HorizontalPager(
+         state = pagerState,
+         beyondViewportPageCount = PAGER_BEYOND_VIEWPORT_PAGE_COUNT,
+         key = { page -> "${page}_${displayQueue.getOrNull(page)?.id}" },
++        overscrollEffect = overscrollEffect,
+         modifier = modifier
+     ) { page ->
+         val pageSong = displayQueue.getOrNull(page) ?: currentSong
+@@ -1232,6 +1242,50 @@
+     }
+ }
+
++/**
++ * [OverscrollEffect] wrapper that clamps consumed fling velocity within the available fling velocity range.
++ *
++ * Works around a Compose Material 3 1.5.0 regression (`b/577461569`) where `ModalBottomSheet`'s
++ * `onPostFling` double-counts the child's horizontal fling velocity, inverting the leftover velocity
++ * into an unwanted reverse edge glow (API <= 30) or stretch twitch (API 31+) after swiping pages.
++ * Legitimate overscroll at queue boundaries remains unaffected.
++ */
++@Stable
++private class BoundedFlingOverscrollEffect(
++    private val delegate: OverscrollEffect
++) : OverscrollEffect by delegate {
++
++    override suspend fun applyToFling(
++        velocity: Velocity,
++        performFling: suspend (Velocity) -> Velocity
++    ) {
++        delegate.applyToFling(velocity) { available ->
++            val consumed = performFling(available)
++            Velocity(
++                x = clampConsumedVelocityComponent(consumed = consumed.x, available = available.x),
++                y = clampConsumedVelocityComponent(consumed = consumed.y, available = available.y)
++            )
++        }
++    }
++
++    override fun equals(other: Any?): Boolean =
++        this === other || (other is BoundedFlingOverscrollEffect && delegate == other.delegate)
++
++    override fun hashCode(): Int = delegate.hashCode()
++}
++
++/**
++ * Clamps a single [consumed] velocity axis component so it never exceeds [available] or reverses its sign.
++ */
++private fun clampConsumedVelocityComponent(consumed: Float, available: Float): Float {
++    if (!consumed.isFinite() || !available.isFinite()) return 0f
++    return if (available >= 0f) {
++        consumed.coerceIn(0f, available)
++    } else {
++        consumed.coerceIn(available, 0f)
++    }
++}
++
+ /**
+  * Hero artwork card styled according to Material 3 Expressive guidelines with expressive rounded corners.
+  *

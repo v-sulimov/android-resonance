@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.vsulimov.libsubsonic.data.result.SubsonicResult
+import com.vsulimov.libsubsonic.data.result.error.SubsonicErrorCode
 import com.vsulimov.resonance.BuildConfig
 import com.vsulimov.resonance.R
 import com.vsulimov.resonance.core.di.AppContainer
@@ -362,28 +363,39 @@ class SettingsViewModel(
                 return@launch
             }
             val client = appContainer.getAuthenticatedSubsonicClient() ?: return@launch
-            val isAdmin = try {
+            val checkResult = try {
                 withContext(Dispatchers.IO) {
                     when (val result = client.getUser(username)) {
-                        is SubsonicResult.Success -> result.data.user.adminRole
+                        is SubsonicResult.Success -> AdminRoleCheckResult(
+                            isDefinitive = true,
+                            isAdmin = result.data.user.adminRole
+                        )
 
                         is SubsonicResult.Failure -> {
                             Log.w(TAG, "Failed to verify admin role (code=${result.error.code})")
-                            false
+                            val isAuthRejection = (result.error.code == SubsonicErrorCode.NOT_AUTHORIZED) ||
+                                (result.error.code == SubsonicErrorCode.WRONG_CREDENTIALS) ||
+                                (result.error.code == SubsonicErrorCode.WRONG_CREDENTIALS_LEGACY)
+                            AdminRoleCheckResult(
+                                isDefinitive = isAuthRejection,
+                                isAdmin = false
+                            )
                         }
                     }
                 }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 Log.w(TAG, "Failed to verify admin role (${e::class.java.simpleName})")
-                false
+                AdminRoleCheckResult(isDefinitive = false, isAdmin = false)
             }
 
             if (settingsRepository.isOfflineModeEnabledSync() || _uiState.value.isSigningOut) {
                 return@launch
             }
-            hasCheckedAdminRole = true
-            _uiState.update { it.copy(isAdmin = isAdmin) }
+            if (checkResult.isDefinitive) {
+                hasCheckedAdminRole = true
+            }
+            _uiState.update { it.copy(isAdmin = checkResult.isAdmin) }
         }
     }
 
@@ -414,6 +426,7 @@ class SettingsViewModel(
                     isDownloadQueuePaused = isQueuePaused
                 )
             }
+            var previousOfflineMode: Boolean? = null
             combine(appearanceFlow, runtimeFlow) { appearance, runtime ->
                 SettingsPreferencesSnapshot(
                     themeMode = appearance.themeMode,
@@ -427,6 +440,9 @@ class SettingsViewModel(
             }
                 .distinctUntilChanged()
                 .collect { prefs ->
+                    val transitionedOnline = (previousOfflineMode == true) && !prefs.isOfflineMode
+                    previousOfflineMode = prefs.isOfflineMode
+
                     if (prefs.isOfflineMode) {
                         checkAdminRoleJob?.cancel()
                         checkAdminRoleJob = null
@@ -445,7 +461,7 @@ class SettingsViewModel(
                             isDownloadLibraryDialogOpen = !prefs.isOfflineMode && it.isDownloadLibraryDialogOpen
                         )
                     }
-                    if (!prefs.isOfflineMode) {
+                    if (transitionedOnline) {
                         checkAdminRoleIfNeeded(_uiState.value.username)
                     }
                 }
@@ -489,6 +505,9 @@ class SettingsViewModel(
                 }
         }
     }
+
+    /** Outcome of checking administrator privileges against the Subsonic server. */
+    private data class AdminRoleCheckResult(val isDefinitive: Boolean, val isAdmin: Boolean)
 
     /** Immutable snapshot of appearance and cache preferences from [SettingsRepository]. */
     private data class AppearancePreferencesSnapshot(

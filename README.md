@@ -4,7 +4,7 @@
 
 **A modern, privacy-first Android music client for self-hosted Subsonic-compatible music servers.**
 
-[![Release](https://img.shields.io/badge/release-1.0.0--beta2-5E35B1?style=flat-square)](https://github.com/v-sulimov/android-resonance/releases)
+[![Release](https://img.shields.io/badge/release-1.0.0--beta3-5E35B1?style=flat-square)](https://github.com/v-sulimov/android-resonance/releases)
 [![Platform](https://img.shields.io/badge/Android-7.0%2B%20(API%2024%E2%80%9337)-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
 [![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose%20%7C%20Material%203-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
@@ -66,7 +66,7 @@ Resonance is built around three non-negotiable principles:
 3. Enter your self-hosted Subsonic-compatible server URL and credentials to start listening.
 
 ### Feedback & Bug Reports
-Resonance is currently in **public beta (`1.0.0-beta2`)**. Found a bug, server compatibility quirk, or have a feature suggestion? Please open an issue in **[GitHub Issues](https://github.com/v-sulimov/android-resonance/issues)**.
+Resonance is currently in **public beta (`1.0.0-beta3`)**. Found a bug, server compatibility quirk, or have a feature suggestion? Please open an issue in **[GitHub Issues](https://github.com/v-sulimov/android-resonance/issues)**.
 
 ### Build from Source
 

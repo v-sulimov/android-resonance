@@ -46,6 +46,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -83,9 +84,6 @@ import com.vsulimov.resonance.ui.components.SongMediaListItem
 import com.vsulimov.resonance.ui.components.SongOptionsBottomSheet
 import com.vsulimov.resonance.ui.components.TurnOffOfflineDialog
 import com.vsulimov.resonance.ui.theme.Dimens
-
-/** Fractional width allocated to the playlist artwork card in portrait header layout. */
-private const val PORTRAIT_ARTWORK_WIDTH_FRACTION = 0.5f
 
 /** Maximum number of lines for the playlist title in landscape header layout. */
 private const val PLAYLIST_TITLE_LANDSCAPE_MAX_LINES = 2
@@ -867,8 +865,8 @@ private fun PlaylistHeader(
                         maxWidth = Dimens.artworkSizeDetailsHeaderPortraitMax,
                         maxHeight = Dimens.artworkSizeDetailsHeaderPortraitMax
                     )
-                    .fillMaxWidth(PORTRAIT_ARTWORK_WIDTH_FRACTION)
-                    .aspectRatio(1f)
+                    .aspectRatio(1f),
+                shape = MaterialTheme.shapes.large
             )
 
             Spacer(modifier = Modifier.height(Dimens.paddingMedium))
@@ -942,12 +940,17 @@ private fun PlaylistHeader(
  *
  * @param coverArtId Subsonic cover art identifier or empty string when unavailable.
  * @param modifier The modifier controlling card dimensions.
+ * @param shape Corner shape applied to the artwork card.
  */
 @Composable
-private fun PlaylistArtworkCard(coverArtId: String, modifier: Modifier = Modifier) {
+private fun PlaylistArtworkCard(
+    coverArtId: String,
+    modifier: Modifier = Modifier,
+    shape: Shape = MaterialTheme.shapes.medium
+) {
     Card(
         modifier = modifier,
-        shape = MaterialTheme.shapes.medium
+        shape = shape
     ) {
         CoverImage(
             coverArtId = coverArtId,
